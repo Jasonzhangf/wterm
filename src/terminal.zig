@@ -9,6 +9,102 @@ const Parser = parser_mod.Parser;
 const Action = parser_mod.Action;
 const Scrollback = scrollback_mod.Scrollback;
 
+fn isWideCodepoint(codepoint: u21) bool {
+    return switch (codepoint) {
+        0x1100...0x115F,
+        0x231A...0x231B,
+        0x2329...0x232A,
+        0x23E9...0x23EC,
+        0x23F0,
+        0x23F3,
+        0x25FD...0x25FE,
+        0x2614...0x2615,
+        0x2648...0x2653,
+        0x267F,
+        0x2693,
+        0x26A1,
+        0x26AA...0x26AB,
+        0x26BD...0x26BE,
+        0x26C4...0x26C5,
+        0x26CE,
+        0x26D4,
+        0x26EA,
+        0x26F2...0x26F3,
+        0x26F5,
+        0x26FA,
+        0x26FD,
+        0x2705,
+        0x270A...0x270B,
+        0x2728,
+        0x274C,
+        0x274E,
+        0x2753...0x2755,
+        0x2757,
+        0x2795...0x2797,
+        0x27B0,
+        0x27BF,
+        0x2B1B...0x2B1C,
+        0x2B50,
+        0x2B55,
+        0x2E80...0x2E99,
+        0x2E9B...0x2EF3,
+        0x2F00...0x2FD5,
+        0x2FF0...0x2FFB,
+        0x3000...0x303E,
+        0x3041...0x33FF,
+        0x3400...0x4DBF,
+        0x4E00...0xA4C6,
+        0xA960...0xA97C,
+        0xAC00...0xD7A3,
+        0xF900...0xFAFF,
+        0xFE10...0xFE19,
+        0xFE30...0xFE6B,
+        0xFF01...0xFF60,
+        0xFFE0...0xFFE6,
+        0x1F004,
+        0x1F0CF,
+        0x1F18E,
+        0x1F191...0x1F19A,
+        0x1F200...0x1F202,
+        0x1F210...0x1F23B,
+        0x1F240...0x1F248,
+        0x1F250...0x1F251,
+        0x1F260...0x1F265,
+        0x1F300...0x1F64F,
+        0x1F680...0x1F6FF,
+        0x1F900...0x1F9FF,
+        0x1FA70...0x1FAFF,
+        0x20000...0x2FFFD,
+        0x30000...0x3FFFD,
+        => true,
+        else => false,
+    };
+}
+
+fn clearWideArtifactsAroundCursor(self: *Terminal) void {
+    const current = self.grid.getCell(self.cursor_row, self.cursor_col);
+
+    if (current.width == cell_mod.WIDTH_DOUBLE and self.cursor_col + 1 < self.cols) {
+        self.grid.setCell(self.cursor_row, self.cursor_col + 1, Cell{});
+    }
+
+    if (current.width == cell_mod.WIDTH_CONTINUATION and self.cursor_col > 0) {
+        const prev_col = self.cursor_col - 1;
+        const prev = self.grid.getCell(self.cursor_row, prev_col);
+        if (prev.width == cell_mod.WIDTH_DOUBLE) {
+            self.grid.setCell(self.cursor_row, prev_col, Cell{});
+        }
+    }
+
+    if (self.cursor_col > 0) {
+        const prev_col = self.cursor_col - 1;
+        const prev = self.grid.getCell(self.cursor_row, prev_col);
+        if (prev.width == cell_mod.WIDTH_DOUBLE) {
+            self.grid.setCell(self.cursor_row, self.cursor_col, Cell{});
+        }
+    }
+}
+
 pub const Terminal = struct {
     grid: Grid,
     parser: Parser = .{},
@@ -208,15 +304,45 @@ pub const Terminal = struct {
             self.wrap_pending = false;
         }
 
+        const width: u8 = if (isWideCodepoint(codepoint)) cell_mod.WIDTH_DOUBLE else cell_mod.WIDTH_SINGLE;
+        clearWideArtifactsAroundCursor(self);
+
+        if (width == cell_mod.WIDTH_DOUBLE and self.cursor_col == self.cols - 1) {
+            if (self.auto_wrap) {
+                self.cursor_col = 0;
+                self.doLinefeed();
+            } else {
+                self.grid.setCell(self.cursor_row, self.cursor_col, Cell{
+                    .char = ' ',
+                    .fg = self.current_fg,
+                    .bg = self.current_bg,
+                    .flags = self.current_flags,
+                    .width = cell_mod.WIDTH_SINGLE,
+                });
+                return;
+            }
+        }
+
         self.grid.setCell(self.cursor_row, self.cursor_col, Cell{
             .char = @intCast(codepoint),
             .fg = self.current_fg,
             .bg = self.current_bg,
             .flags = self.current_flags,
+            .width = width,
         });
 
-        if (self.cursor_col < self.cols - 1) {
-            self.cursor_col += 1;
+        if (width == cell_mod.WIDTH_DOUBLE and self.cursor_col + 1 < self.cols) {
+            self.grid.setCell(self.cursor_row, self.cursor_col + 1, Cell{
+                .char = ' ',
+                .fg = self.current_fg,
+                .bg = self.current_bg,
+                .flags = self.current_flags,
+                .width = cell_mod.WIDTH_CONTINUATION,
+            });
+        }
+
+        if (self.cursor_col + width < self.cols) {
+            self.cursor_col += width;
         } else if (self.auto_wrap) {
             self.wrap_pending = true;
         }
@@ -887,6 +1013,28 @@ test "wrap pending" {
     t.write("6");
     try @import("std").testing.expectEqual(@as(u16, 1), t.cursor_row);
     try @import("std").testing.expectEqual(@as(u16, 1), t.cursor_col);
+}
+
+test "wide chars occupy two cells and advance remote cursor by two" {
+    const testing = @import("std").testing;
+    var t = Terminal.init(10, 3);
+    t.write("你A");
+    try testing.expectEqual(@as(u32, '你'), t.grid.getCell(0, 0).char);
+    try testing.expectEqual(cell_mod.WIDTH_DOUBLE, t.grid.getCell(0, 0).width);
+    try testing.expectEqual(cell_mod.WIDTH_CONTINUATION, t.grid.getCell(0, 1).width);
+    try testing.expectEqual(@as(u32, 'A'), t.grid.getCell(0, 2).char);
+    try testing.expectEqual(@as(u16, 3), t.cursor_col);
+}
+
+test "overwriting a wide cell with narrow text clears continuation artifacts" {
+    const testing = @import("std").testing;
+    var t = Terminal.init(10, 3);
+    t.write("你");
+    t.write("\rA");
+    try testing.expectEqual(@as(u32, 'A'), t.grid.getCell(0, 0).char);
+    try testing.expectEqual(cell_mod.WIDTH_SINGLE, t.grid.getCell(0, 0).width);
+    try testing.expectEqual(cell_mod.WIDTH_SINGLE, t.grid.getCell(0, 1).width);
+    try testing.expectEqual(@as(u32, ' '), t.grid.getCell(0, 1).char);
 }
 
 test "alternate screen buffer" {

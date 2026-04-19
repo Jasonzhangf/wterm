@@ -397,6 +397,7 @@ interface CellData {
   fg: number;     // Foreground color index (256 = default)
   bg: number;     // Background color index (256 = default)
   flags: number;  // Style flags (bold, italic, underline, etc.)
+  width: number;  // 0 = continuation, 1 = single-width, 2 = double-width lead cell
 }
 
 interface CursorState {

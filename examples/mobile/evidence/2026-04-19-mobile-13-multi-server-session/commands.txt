@@ -1,0 +1,37 @@
+$ pnpm --filter @wterm/mobile type-check
+
+> @wterm/mobile@0.1.0 type-check /Volumes/extension/code/wterm/examples/mobile
+> tsc --noEmit
+
+
+$ pnpm --filter @wterm/mobile exec vitest run
+
+ RUN  v1.6.1 /Volumes/extension/code/wterm/examples/mobile
+
+ ✓ src/lib/key-sequence.test.ts  (3 tests) 2ms
+ ✓ src/lib/bridge-url.test.ts  (2 tests) 1ms
+ ✓ src/lib/bridge-settings.test.ts  (2 tests) 1ms
+ ✓ src/lib/connection-target.test.ts  (3 tests) 1ms
+
+ Test Files  4 passed (4)
+      Tests  10 passed (10)
+   Start at  08:42:22
+   Duration  266ms (transform 54ms, setup 1ms, collect 74ms, tests 5ms, environment 0ms, prepare 225ms)
+
+
+$ pnpm --filter @wterm/mobile build
+
+> @wterm/mobile@0.1.0 build /Volumes/extension/code/wterm/examples/mobile
+> tsc && vite build
+
+vite v5.4.21 building for production...
+transforming...
+✓ 75 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.55 kB │ gzip:  0.33 kB
+dist/assets/index-rPqNO0cK.css    3.56 kB │ gzip:  1.25 kB
+dist/assets/index-6xl5SBkN.js   267.05 kB │ gzip: 83.63 kB │ map: 1,125.33 kB
+✓ built in 561ms
+
+$ git diff --stat -- examples/mobile .agents/skills/wterm-mobile-dev/SKILL.md

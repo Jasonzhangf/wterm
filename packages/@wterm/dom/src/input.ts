@@ -47,6 +47,7 @@ export class InputHandler {
   private onData: (data: string) => void;
   private getBridge: () => WasmBridge | null;
   private composing = false;
+  private skipNextInput = false;
 
   private _onKeyDown: (e: KeyboardEvent) => void;
   private _onPaste: (e: ClipboardEvent) => void;
@@ -71,25 +72,31 @@ export class InputHandler {
     this.textarea.setAttribute("autocorrect", "off");
     this.textarea.setAttribute("spellcheck", "false");
     this.textarea.setAttribute("enterkeyhint", "send");
+    this.textarea.setAttribute("inputmode", "text");
     this.textarea.setAttribute("tabindex", "0");
     this.textarea.setAttribute("aria-hidden", "true");
+    this.textarea.setAttribute("data-wterm-input", "true");
     const s = this.textarea.style;
-    s.position = "absolute";
-    s.left = "-9999px";
-    s.top = "0";
-    s.width = "1px";
-    s.height = "1px";
-    s.opacity = "0";
+    s.position = "fixed";
+    s.left = "50%";
+    s.bottom = "12px";
+    s.width = "140px";
+    s.height = "36px";
+    s.transform = "translateX(-50%)";
+    s.opacity = "0.01";
     s.overflow = "hidden";
     s.border = "0";
     s.padding = "0";
     s.margin = "0";
     s.outline = "none";
     s.resize = "none";
-    s.pointerEvents = "none";
+    s.pointerEvents = "auto";
     s.caretColor = "transparent";
     s.color = "transparent";
     s.background = "transparent";
+    s.fontSize = "16px";
+    s.whiteSpace = "pre";
+    s.zIndex = "0";
     element.appendChild(this.textarea);
 
     this._onKeyDown = this.handleKeyDown.bind(this);
@@ -117,6 +124,8 @@ export class InputHandler {
 
   focus(): void {
     this.textarea.focus({ preventScroll: true });
+    const end = this.textarea.value.length;
+    this.textarea.setSelectionRange(end, end);
   }
 
   destroy(): void {
@@ -185,20 +194,33 @@ export class InputHandler {
 
   private handleCompositionStart(): void {
     this.composing = true;
+    this.skipNextInput = false;
+    this.textarea.value = "";
   }
 
   private handleCompositionEnd(e: CompositionEvent): void {
     this.composing = false;
-    if (e.data) this.onData(e.data);
+    const value = e.data || this.textarea.value;
+    if (value) {
+      this.skipNextInput = true;
+      this.onData(value);
+    }
     this.textarea.value = "";
+    this.focus();
   }
 
   private handleInput(): void {
     if (this.composing) return;
+    if (this.skipNextInput) {
+      this.skipNextInput = false;
+      this.textarea.value = "";
+      return;
+    }
     const value = this.textarea.value;
     if (value) {
       this.onData(value);
       this.textarea.value = "";
+      this.focus();
     }
   }
 

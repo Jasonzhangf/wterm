@@ -56,6 +56,20 @@
   contain: content;
 }
 
+.term-cell {
+  display: inline-block;
+  width: 1ch;
+  height: var(--term-row-height);
+  vertical-align: top;
+  white-space: pre;
+  overflow: hidden;
+}
+
+.term-cell-continuation {
+  width: 0;
+  overflow: hidden;
+}
+
 .term-block {
   display: inline-block;
   width: 1ch;
@@ -67,16 +81,16 @@
 .term-cursor {
   outline: 1px solid var(--term-cursor);
   outline-offset: -1px;
-}
-
-.wterm.focused .term-cursor {
   background: var(--term-cursor);
   color: var(--term-bg);
-  outline: none;
 }
 
 .wterm.focused.cursor-blink .term-cursor {
   animation: cursor-blink 1s step-end infinite;
+}
+
+.wterm[data-cursor-source="hydrated"] .term-cursor {
+  opacity: 0;
 }
 
 @keyframes cursor-blink {

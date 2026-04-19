@@ -1,0 +1,4 @@
+Verified locally:
+1. type-check passed
+2. build passed
+3. Connections card preview area no longer falls back to subtitle when preview is absent

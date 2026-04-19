@@ -10,7 +10,7 @@ function createMockBridge(cols: number, rows: number, grid: CellData[][] = []) {
     getCols: () => cols,
     getRows: () => rows,
     getCell: (row: number, col: number): CellData =>
-      grid[row]?.[col] ?? { char: 0, fg: 256, bg: 256, flags: 0 },
+      grid[row]?.[col] ?? { char: 0, fg: 256, bg: 256, flags: 0, width: 1 },
     isDirtyRow: (row: number) => dirtyRows.has(row),
     clearDirty: () => dirtyRows.clear(),
     getCursor: (): CursorState => ({ row: 0, col: 0, visible: true }),
@@ -20,13 +20,20 @@ function createMockBridge(cols: number, rows: number, grid: CellData[][] = []) {
       fg: 256,
       bg: 256,
       flags: 0,
+      width: 1,
     }),
     getScrollbackLineLen: () => 0,
   };
 }
 
-function makeCell(char: string, fg = 256, bg = 256, flags = 0): CellData {
-  return { char: char.codePointAt(0)!, fg, bg, flags };
+function makeCell(
+  char: string,
+  fg = 256,
+  bg = 256,
+  flags = 0,
+  width = 1,
+): CellData {
+  return { char: char.codePointAt(0)!, fg, bg, flags, width };
 }
 
 describe("Renderer", () => {
@@ -76,6 +83,39 @@ describe("Renderer", () => {
       const cursor = container.querySelector(".term-cursor");
       expect(cursor).not.toBeNull();
       expect(cursor?.textContent).toBe("A");
+    });
+
+    it("keeps cursor on the correct cell for astral unicode chars", () => {
+      const grid = [[makeCell("🙂"), makeCell("B")]];
+      const bridge = createMockBridge(2, 1, grid);
+      bridge.getCursor = () => ({ row: 0, col: 0, visible: true });
+      const renderer = new Renderer(container);
+      renderer.render(bridge as any);
+
+      const cursor = container.querySelector(".term-cursor");
+      expect(cursor).not.toBeNull();
+      expect(cursor?.textContent).toBe("🙂");
+      expect(container.textContent).toContain("🙂");
+      expect(container.textContent).toContain("B");
+    });
+
+    it("renders wide cells from remote width truth without adding extra columns", () => {
+      const grid = [[
+        makeCell("你", 256, 256, 0, 2),
+        { char: 32, fg: 256, bg: 256, flags: 0, width: 0 },
+        makeCell("A"),
+      ]];
+      const bridge = createMockBridge(3, 1, grid);
+      bridge.getCursor = () => ({ row: 0, col: 2, visible: true });
+      const renderer = new Renderer(container);
+      renderer.render(bridge as any);
+
+      const row = container.querySelector(".term-row") as HTMLElement;
+      const cells = row.querySelectorAll("span");
+      expect(cells).toHaveLength(3);
+      expect((cells[0] as HTMLElement).style.width).toBe("2ch");
+      expect((cells[1] as HTMLElement).style.width).toBe("0px");
+      expect(cells[2]?.classList.contains("term-cursor")).toBe(true);
     });
 
     it("re-renders on resize", () => {

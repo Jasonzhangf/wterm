@@ -13,3 +13,10 @@ packages/@wterm/core/src/wasm-inline.ts
 coverage/
 test-results/
 playwright-report/
+.beads/
+CACHE.md
+examples/mobile/CACHE.md
+examples/mobile/note.md
+examples/mobile/screenshot-*.png
+examples/mobile/android/.gradle/
+examples/mobile/android/**/build/

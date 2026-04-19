@@ -1,0 +1,15 @@
+ADB target: 100.127.23.27:37283
+
+$ adb connect 100.127.23.27:37283
+connected to 100.127.23.27:37283
+
+$ ADB_SERIAL=100.127.23.27:37283 adb install -r examples/mobile/android/app/build/outputs/apk/debug/app-debug.apk
+Performing Streamed Install
+Success
+
+$ ADB_SERIAL=100.127.23.27:37283 adb shell am start -n com.wterm.mobile/.MainActivity
+Starting: Intent { cmp=com.wterm.mobile/.MainActivity }
+
+$ ADB_SERIAL=100.127.23.27:37283 adb shell dumpsys activity activities | rg 'com.wterm.mobile|topResumedActivity|mFocusedApp'
+- topResumedActivity is currently ToDesk remote activity
+- com.wterm.mobile/.MainActivity exists in task stack and process is alive

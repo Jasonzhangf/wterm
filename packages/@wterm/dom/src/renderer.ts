@@ -8,6 +8,9 @@ const FLAG_UNDERLINE = 0x08;
 const FLAG_REVERSE = 0x20;
 const FLAG_INVISIBLE = 0x40;
 const FLAG_STRIKETHROUGH = 0x80;
+const WIDTH_CONTINUATION = 0;
+const WIDTH_SINGLE = 1;
+const WIDTH_DOUBLE = 2;
 
 function colorToCSS(index: number): string | null {
   if (index === DEFAULT_COLOR) return null;
@@ -51,17 +54,6 @@ function buildCellStyle(fg: number, bg: number, flags: number): string {
 
   if (flags & FLAG_INVISIBLE) style += "visibility:hidden;";
   return style;
-}
-
-function appendRun(parent: HTMLElement, text: string, style: string): void {
-  if (style) {
-    const span = document.createElement("span");
-    span.style.cssText = style;
-    span.textContent = text;
-    parent.appendChild(span);
-  } else {
-    parent.appendChild(document.createTextNode(text));
-  }
 }
 
 function resolveColors(
@@ -202,38 +194,12 @@ export class Renderer {
       fg: number;
       bg: number;
       flags: number;
+      width: number;
     },
     lineLen: number,
     cursorCol: number,
   ): void {
     rowEl.textContent = "";
-
-    let runStyle = "";
-    let runText = "";
-    let runStart = 0;
-
-    const flushRun = (endCol: number) => {
-      if (!runText) return;
-
-      if (cursorCol >= runStart && cursorCol < endCol) {
-        const offset = cursorCol - runStart;
-        const before = runText.slice(0, offset);
-        const cursorChar = runText[offset];
-        const after = runText.slice(offset + 1);
-
-        if (before) appendRun(rowEl, before, runStyle);
-
-        const cursorSpan = document.createElement("span");
-        cursorSpan.className = "term-cursor";
-        if (runStyle) cursorSpan.style.cssText = runStyle;
-        cursorSpan.textContent = cursorChar;
-        rowEl.appendChild(cursorSpan);
-
-        if (after) appendRun(rowEl, after, runStyle);
-      } else {
-        appendRun(rowEl, runText, runStyle);
-      }
-    };
 
     for (let col = 0; col < this.cols; col++) {
       const cell = getCell(col);
@@ -241,36 +207,44 @@ export class Renderer {
       const cp = inBounds ? cell.char : 0;
 
       if (inBounds && cp >= 0x2580 && cp <= 0x259f) {
-        flushRun(col);
-
         const colors = resolveColors(cell.fg, cell.bg, cell.flags);
         const span = document.createElement("span");
         span.className =
           col === cursorCol ? "term-block term-cursor" : "term-block";
         span.style.background = getBlockBackground(cp, colors.fg, colors.bg);
+        span.style.width = cell.width === WIDTH_DOUBLE ? "2ch" : "1ch";
         if (cell.flags & FLAG_DIM) span.style.opacity = "0.5";
         rowEl.appendChild(span);
-
-        runStyle = "";
-        runText = "";
-        runStart = col + 1;
       } else {
-        const ch = inBounds && cp >= 32 ? String.fromCodePoint(cp) : " ";
-        const style = inBounds
-          ? buildCellStyle(cell.fg, cell.bg, cell.flags)
-          : "";
+        const span = document.createElement("span");
+        span.className =
+          col === cursorCol ? "term-cell term-cursor" : "term-cell";
+        const cellWidth = inBounds ? cell.width : WIDTH_SINGLE;
 
-        if (style !== runStyle) {
-          flushRun(col);
-          runStyle = style;
-          runText = ch;
-          runStart = col;
-        } else {
-          runText += ch;
+        if (cellWidth === WIDTH_CONTINUATION) {
+          span.classList.add("term-cell-continuation");
+          span.style.width = "0px";
+          span.textContent = "";
+          if (col === cursorCol) {
+            span.style.width = "1ch";
+            span.textContent = " ";
+          }
+          rowEl.appendChild(span);
+          continue;
         }
+
+        if (inBounds) {
+          const style = buildCellStyle(cell.fg, cell.bg, cell.flags);
+          if (style) {
+            span.style.cssText = style;
+          }
+        }
+
+        span.style.width = cellWidth === WIDTH_DOUBLE ? "2ch" : "1ch";
+        span.textContent = inBounds && cp >= 32 ? String.fromCodePoint(cp) : " ";
+        rowEl.appendChild(span);
       }
     }
-    flushRun(this.cols);
   }
 
   private _buildScrollbackRowEl(

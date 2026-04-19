@@ -1,0 +1,15 @@
+Evidence summary for mobile-13 shell closeout
+
+Screenshots
+- connections-page-fixed-window.png
+- terminal-page-window-crop2.png
+- properties-page.png
+
+Command outputs
+- type-check.log
+- build.log
+
+Notes
+- ConnectionCard no longer duplicates subtitle when preview is absent.
+- Web flow verified: Connections -> Open/Resume -> Terminal.
+- Android install-state closeout remains pending.

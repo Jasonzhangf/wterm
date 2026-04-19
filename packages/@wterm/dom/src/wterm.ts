@@ -27,7 +27,6 @@ export class WTerm {
   private resizeObserver: ResizeObserver | null = null;
   private _destroyed = false;
   private _shouldScrollToBottom = false;
-  private _onClickFocus: () => void;
 
   onData: ((data: string) => void) | null;
   onTitle: ((title: string) => void) | null;
@@ -51,12 +50,6 @@ export class WTerm {
     this.element.appendChild(this._container);
     this.element.classList.add("wterm");
     if (options.cursorBlink) this.element.classList.add("cursor-blink");
-
-    this._onClickFocus = () => {
-      const sel = window.getSelection();
-      if (!sel || sel.isCollapsed) this.input?.focus();
-    };
-    this.element.addEventListener("click", this._onClickFocus);
   }
 
   async init(): Promise<this> {
@@ -86,7 +79,6 @@ export class WTerm {
         this._lockHeight();
       }
 
-      this.input.focus();
       this._initialRender();
     } catch (err) {
       this.destroy();
@@ -153,14 +145,24 @@ export class WTerm {
   private _doRender(): void {
     if (!this.bridge || !this.renderer) return;
 
+    const previousScrollHeight = this.element.scrollHeight;
+    const previousScrollTop = this.element.scrollTop;
+    const shouldStickToBottom = this._shouldScrollToBottom;
+
     this.renderer.render(this.bridge);
 
     const hasScrollback = this.bridge.getScrollbackCount() > 0;
     this.element.classList.toggle("has-scrollback", hasScrollback);
 
-    if (this._shouldScrollToBottom) {
+    if (shouldStickToBottom) {
       this._scrollToBottom();
+    } else if (previousScrollHeight > 0) {
+      const scrollHeightDelta = this.element.scrollHeight - previousScrollHeight;
+      if (scrollHeightDelta !== 0 && previousScrollTop > 0) {
+        this.element.scrollTop = Math.max(0, previousScrollTop + scrollHeightDelta);
+      }
     }
+    this._shouldScrollToBottom = false;
 
     const title = this.bridge.getTitle();
     if (title !== null && this.onTitle) {
@@ -234,7 +236,6 @@ export class WTerm {
     if (this.rafId != null) cancelAnimationFrame(this.rafId);
     if (this.resizeObserver) this.resizeObserver.disconnect();
     if (this.input) this.input.destroy();
-    this.element.removeEventListener("click", this._onClickFocus);
     this.element.innerHTML = "";
   }
 }

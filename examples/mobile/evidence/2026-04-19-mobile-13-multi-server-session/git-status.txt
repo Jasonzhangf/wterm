@@ -1,0 +1,6 @@
+$ git status --short
+ M pnpm-lock.yaml
+?? .agents/
+?? .beads/
+?? CACHE.md
+?? examples/mobile/

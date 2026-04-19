@@ -1,0 +1,1522 @@
+Input Method Manager Service state:
+  mSystemReady=true
+  mInteractive=true
+  mConcurrentMultiUserModeEnabled=false
+  mCurrentImeUserId=0
+  mStylusIds=
+  mMenuControllerNew:
+    isShowing: false
+  mClientController:
+    ClientState{29230a6 mUid=10139 mPid=12521 mSelfReportedDisplayId=0}:
+      client=com.android.server.inputmethod.IInputMethodClientInvoker@9757ae7
+      fallbackInputConnection=com.android.internal.inputmethod.IRemoteInputConnection$Stub$Proxy@821e694
+      sessionRequested=false
+      sessionRequestedForAccessibility=false
+      curSession=null
+      selfReportedDisplayId=0
+      uid=10139
+      pid=12521
+    ClientState{528753d mUid=10366 mPid=30385 mSelfReportedDisplayId=0}:
+      client=com.android.server.inputmethod.IInputMethodClientInvoker@20b132
+      fallbackInputConnection=com.android.internal.inputmethod.IRemoteInputConnection$Stub$Proxy@294de83
+      sessionRequested=false
+      sessionRequestedForAccessibility=false
+      curSession=null
+      selfReportedDisplayId=0
+      uid=10366
+      pid=30385
+    ClientState{8e8eede mUid=1000 mPid=3245 mSelfReportedDisplayId=0}:
+      client=com.android.server.inputmethod.IInputMethodClientInvoker@3a4ae7e
+      fallbackInputConnection=RemoteInputConnectionImpl{connection=android.view.inputmethod.BaseInputConnection@dbcdfdf mDeactivateRequested=false mServedView=null}
+      sessionRequested=false
+      sessionRequestedForAccessibility=false
+      curSession=null
+      selfReportedDisplayId=0
+      uid=1000
+      pid=3245
+    ClientState{bc6e0c1 mUid=10135 mPid=18026 mSelfReportedDisplayId=0}:
+      client=com.android.server.inputmethod.IInputMethodClientInvoker@a0e65e8
+      fallbackInputConnection=com.android.internal.inputmethod.IRemoteInputConnection$Stub$Proxy@49e4401
+      sessionRequested=false
+      sessionRequestedForAccessibility=false
+      curSession=null
+      selfReportedDisplayId=0
+      uid=10135
+      pid=18026
+    ClientState{e43c453 mUid=10062 mPid=14895 mSelfReportedDisplayId=0}:
+      client=com.android.server.inputmethod.IInputMethodClientInvoker@9e172a6
+      fallbackInputConnection=com.android.internal.inputmethod.IRemoteInputConnection$Stub$Proxy@85094e7
+      sessionRequested=false
+      sessionRequestedForAccessibility=false
+      curSession=SessionState{uid=10062 pid=14895 method=2ed8b8d session=4478a89 channel=ClientState{e43c453 mUid=10062 mPid=14895 mSelfReportedDisplayId=0} userId=0}
+      selfReportedDisplayId=0
+      uid=10062
+      pid=14895
+    ClientState{1a988bf mUid=10121 mPid=8728 mSelfReportedDisplayId=0}:
+      client=com.android.server.inputmethod.IInputMethodClientInvoker@b1b742c
+      fallbackInputConnection=com.android.internal.inputmethod.IRemoteInputConnection$Stub$Proxy@e1e0ef5
+      sessionRequested=false
+      sessionRequestedForAccessibility=false
+      curSession=SessionState{uid=10121 pid=8728 method=2ed8b8d session=76b8511 channel=ClientState{1a988bf mUid=10121 mPid=8728 mSelfReportedDisplayId=0} userId=0}
+      selfReportedDisplayId=0
+      uid=10121
+      pid=8728
+    ClientState{f939b8c mUid=1000 mPid=4886 mSelfReportedDisplayId=0}:
+      client=com.android.server.inputmethod.IInputMethodClientInvoker@1d9348a
+      fallbackInputConnection=com.android.internal.inputmethod.IRemoteInputConnection$Stub$Proxy@4399afb
+      sessionRequested=false
+      sessionRequestedForAccessibility=false
+      curSession=null
+      selfReportedDisplayId=0
+      uid=1000
+      pid=4886
+    ClientState{2e1a718 mUid=10351 mPid=28999 mSelfReportedDisplayId=0}:
+      client=com.android.server.inputmethod.IInputMethodClientInvoker@f8da571
+      fallbackInputConnection=com.android.internal.inputmethod.IRemoteInputConnection$Stub$Proxy@e1e0f56
+      sessionRequested=false
+      sessionRequestedForAccessibility=false
+      curSession=null
+      selfReportedDisplayId=0
+      uid=10351
+      pid=28999
+    ClientState{58612d5 mUid=10079 mPid=4726 mSelfReportedDisplayId=0}:
+      client=com.android.server.inputmethod.IInputMethodClientInvoker@dfcebd7
+      fallbackInputConnection=com.android.internal.inputmethod.IRemoteInputConnection$Stub$Proxy@3d61cc4
+      sessionRequested=false
+      sessionRequestedForAccessibility=false
+      curSession=null
+      selfReportedDisplayId=0
+      uid=10079
+      pid=4726
+    ClientState{9911aea mUid=1000 mPid=5277 mSelfReportedDisplayId=0}:
+      client=com.android.server.inputmethod.IInputMethodClientInvoker@28627ad
+      fallbackInputConnection=com.android.internal.inputmethod.IRemoteInputConnection$Stub$Proxy@3cae2
+      sessionRequested=false
+      sessionRequestedForAccessibility=false
+      curSession=null
+      selfReportedDisplayId=0
+      uid=1000
+      pid=5277
+    ClientState{3f7f1db mUid=10154 mPid=6434 mSelfReportedDisplayId=0}:
+      client=com.android.server.inputmethod.IInputMethodClientInvoker@63a6e73
+      fallbackInputConnection=com.android.internal.inputmethod.IRemoteInputConnection$Stub$Proxy@47a4130
+      sessionRequested=false
+      sessionRequestedForAccessibility=false
+      curSession=null
+      selfReportedDisplayId=0
+      uid=10154
+      pid=6434
+    ClientState{373362c mUid=10069 mPid=30195 mSelfReportedDisplayId=0}:
+      client=com.android.server.inputmethod.IInputMethodClientInvoker@30a91a9
+      fallbackInputConnection=com.android.internal.inputmethod.IRemoteInputConnection$Stub$Proxy@597b32e
+      sessionRequested=false
+      sessionRequestedForAccessibility=false
+      curSession=SessionState{uid=10069 pid=30195 method=2ed8b8d session=8676f8f channel=ClientState{373362c mUid=10069 mPid=30195 mSelfReportedDisplayId=0} userId=0}
+      selfReportedDisplayId=0
+      uid=10069
+      pid=30195
+    ClientState{6a4e478 mUid=1000 mPid=15104 mSelfReportedDisplayId=0}:
+      client=com.android.server.inputmethod.IInputMethodClientInvoker@dc37ecf
+      fallbackInputConnection=com.android.internal.inputmethod.IRemoteInputConnection$Stub$Proxy@ffa405c
+      sessionRequested=false
+      sessionRequestedForAccessibility=false
+      curSession=null
+      selfReportedDisplayId=0
+      uid=1000
+      pid=15104
+    ClientState{7945835 mUid=10405 mPid=17486 mSelfReportedDisplayId=0}:
+      client=com.android.server.inputmethod.IInputMethodClientInvoker@957f894
+      fallbackInputConnection=com.android.internal.inputmethod.IRemoteInputConnection$Stub$Proxy@eaa1f3d
+      sessionRequested=false
+      sessionRequestedForAccessibility=false
+      curSession=null
+      selfReportedDisplayId=0
+      uid=10405
+      pid=17486
+    ClientState{c553903 mUid=10098 mPid=5422 mSelfReportedDisplayId=0}:
+      client=com.android.server.inputmethod.IInputMethodClientInvoker@c9978e7
+      fallbackInputConnection=com.android.internal.inputmethod.IRemoteInputConnection$Stub$Proxy@519f65
+      sessionRequested=false
+      sessionRequestedForAccessibility=false
+      curSession=SessionState{uid=10098 pid=5422 method=2ed8b8d session=f0d8c32 channel=ClientState{c553903 mUid=10098 mPid=5422 mSelfReportedDisplayId=0} userId=0}
+      selfReportedDisplayId=0
+      uid=10098
+      pid=5422
+    ClientState{ea20751 mUid=10122 mPid=9883 mSelfReportedDisplayId=0}:
+      client=com.android.server.inputmethod.IInputMethodClientInvoker@e6fd43a
+      fallbackInputConnection=com.android.internal.inputmethod.IRemoteInputConnection$Stub$Proxy@72338eb
+      sessionRequested=false
+      sessionRequestedForAccessibility=false
+      curSession=null
+      selfReportedDisplayId=0
+      uid=10122
+      pid=9883
+    ClientState{6190648 mUid=1000 mPid=5212 mSelfReportedDisplayId=0}:
+      client=com.android.server.inputmethod.IInputMethodClientInvoker@c41cce1
+      fallbackInputConnection=com.android.internal.inputmethod.IRemoteInputConnection$Stub$Proxy@b76fa06
+      sessionRequested=false
+      sessionRequestedForAccessibility=false
+      curSession=null
+      selfReportedDisplayId=0
+      uid=1000
+      pid=5212
+    ClientState{d9e4f25 mUid=10265 mPid=20251 mSelfReportedDisplayId=0}:
+      client=com.android.server.inputmethod.IInputMethodClientInvoker@a221332
+      fallbackInputConnection=com.android.internal.inputmethod.IRemoteInputConnection$Stub$Proxy@d079883
+      sessionRequested=false
+      sessionRequestedForAccessibility=true
+      curSession=SessionState{uid=10265 pid=20251 method=2ed8b8d session=f224908 channel=ClientState{d9e4f25 mUid=10265 mPid=20251 mSelfReportedDisplayId=0} userId=0}
+      selfReportedDisplayId=0
+      uid=10265
+      pid=20251
+    ClientState{87a78c7 mUid=10092 mPid=29072 mSelfReportedDisplayId=0}:
+      client=com.android.server.inputmethod.IInputMethodClientInvoker@ddc3ef4
+      fallbackInputConnection=com.android.internal.inputmethod.IRemoteInputConnection$Stub$Proxy@6ad561d
+      sessionRequested=false
+      sessionRequestedForAccessibility=false
+      curSession=null
+      selfReportedDisplayId=0
+      uid=10092
+      pid=29072
+    ClientState{ff9d0b7 mUid=10434 mPid=23764 mSelfReportedDisplayId=0}:
+      client=com.android.server.inputmethod.IInputMethodClientInvoker@f78b092
+      fallbackInputConnection=com.android.internal.inputmethod.IRemoteInputConnection$Stub$Proxy@f1bda63
+      sessionRequested=false
+      sessionRequestedForAccessibility=false
+      curSession=null
+      selfReportedDisplayId=0
+      uid=10434
+      pid=23764
+    ClientState{6f85660 mUid=10336 mPid=22942 mSelfReportedDisplayId=0}:
+      client=com.android.server.inputmethod.IInputMethodClientInvoker@4e3719
+      fallbackInputConnection=com.android.internal.inputmethod.IRemoteInputConnection$Stub$Proxy@c6d43de
+      sessionRequested=false
+      sessionRequestedForAccessibility=false
+      curSession=null
+      selfReportedDisplayId=0
+      uid=10336
+      pid=22942
+    ClientState{f7fd024 mUid=10126 mPid=4721 mSelfReportedDisplayId=0}:
+      client=com.android.server.inputmethod.IInputMethodClientInvoker@e7b9bf
+      fallbackInputConnection=com.android.internal.inputmethod.IRemoteInputConnection$Stub$Proxy@5fc788c
+      sessionRequested=false
+      sessionRequestedForAccessibility=false
+      curSession=null
+      selfReportedDisplayId=0
+      uid=10126
+      pid=4721
+    ClientState{e1903b1 mUid=10191 mPid=30824 mSelfReportedDisplayId=0}:
+      client=com.android.server.inputmethod.IInputMethodClientInvoker@33b7d28
+      fallbackInputConnection=com.android.internal.inputmethod.IRemoteInputConnection$Stub$Proxy@5060a00
+      sessionRequested=false
+      sessionRequestedForAccessibility=false
+      curSession=SessionState{uid=10191 pid=30824 method=2ed8b8d session=7b13c6e channel=ClientState{e1903b1 mUid=10191 mPid=30824 mSelfReportedDisplayId=0} userId=0}
+      selfReportedDisplayId=0
+      uid=10191
+      pid=30824
+    ClientState{307d3f3 mUid=10351 mPid=24771 mSelfReportedDisplayId=0}:
+      client=com.android.server.inputmethod.IInputMethodClientInvoker@f77438
+      fallbackInputConnection=com.android.internal.inputmethod.IRemoteInputConnection$Stub$Proxy@69e7239
+      sessionRequested=false
+      sessionRequestedForAccessibility=false
+      curSession=null
+      selfReportedDisplayId=0
+      uid=10351
+      pid=24771
+    ClientState{95a307e mUid=10085 mPid=29474 mSelfReportedDisplayId=0}:
+      client=com.android.server.inputmethod.IInputMethodClientInvoker@5a139df
+      fallbackInputConnection=com.android.internal.inputmethod.IRemoteInputConnection$Stub$Proxy@6c1c62c
+      sessionRequested=false
+      sessionRequestedForAccessibility=false
+      curSession=null
+      selfReportedDisplayId=0
+      uid=10085
+      pid=29474
+    ClientState{ceaf8f5 mUid=10348 mPid=27809 mSelfReportedDisplayId=0}:
+      client=com.android.server.inputmethod.IInputMethodClientInvoker@a64d68a
+      fallbackInputConnection=com.android.internal.inputmethod.IRemoteInputConnection$Stub$Proxy@f0994fb
+      sessionRequested=false
+      sessionRequestedForAccessibility=false
+      curSession=null
+      selfReportedDisplayId=0
+      uid=10348
+      pid=27809
+    ClientState{3036733 mUid=10000 mPid=31618 mSelfReportedDisplayId=0}:
+      client=com.android.server.inputmethod.IInputMethodClientInvoker@79b1918
+      fallbackInputConnection=com.android.internal.inputmethod.IRemoteInputConnection$Stub$Proxy@f3f2f71
+      sessionRequested=false
+      sessionRequestedForAccessibility=false
+      curSession=SessionState{uid=10000 pid=31618 method=2ed8b8d session=9c1869 channel=ClientState{3036733 mUid=10000 mPid=31618 mSelfReportedDisplayId=0} userId=0}
+      selfReportedDisplayId=0
+      uid=10000
+      pid=31618
+    ClientState{c1d156 mUid=10122 mPid=30165 mSelfReportedDisplayId=0}:
+      client=com.android.server.inputmethod.IInputMethodClientInvoker@ed285d7
+      fallbackInputConnection=com.android.internal.inputmethod.IRemoteInputConnection$Stub$Proxy@fb4aec4
+      sessionRequested=false
+      sessionRequestedForAccessibility=false
+      curSession=null
+      selfReportedDisplayId=0
+      uid=10122
+      pid=30165
+    ClientState{be228fd mUid=1000 mPid=8163 mSelfReportedDisplayId=0}:
+      client=com.android.server.inputmethod.IInputMethodClientInvoker@df7f0b6
+      fallbackInputConnection=com.android.internal.inputmethod.IRemoteInputConnection$Stub$Proxy@ad21b7
+      sessionRequested=false
+      sessionRequestedForAccessibility=false
+      curSession=null
+      selfReportedDisplayId=0
+      uid=1000
+      pid=8163
+    ClientState{a4ad4fb mUid=10432 mPid=6353 mSelfReportedDisplayId=0}:
+      client=com.android.server.inputmethod.IInputMethodClientInvoker@c561560
+      fallbackInputConnection=com.android.internal.inputmethod.IRemoteInputConnection$Stub$Proxy@cc651ad
+      sessionRequested=false
+      sessionRequestedForAccessibility=false
+      curSession=null
+      selfReportedDisplayId=0
+      uid=10432
+      pid=6353
+  mUserDataRepository:
+    userId=0
+      unlocked=true
+      hasMainConnection=true
+      isVisibleBound=true
+      boundToMethod=true
+      curClient=ClientState{d9e4f25 mUid=10265 mPid=20251 mSelfReportedDisplayId=0}
+      curEditorInfo:
+        inputType=0xa00a1 imeOptions=0x12000004 privateImeOptions=null
+        actionLabel=null actionId=0
+        initialSelStart=0 initialSelEnd=0 initialToolType=1 initialCapsMode=0x0
+        hintText=null label=null
+        packageName=com.wterm.mobile autofillId=1073741824 fieldId=2131230914 fieldName=null
+        hintLocales=null
+        supportedHandwritingGestureTypes=SELECT|SELECT_RANGE|INSERT|DELETE|DELETE_RANGE|REMOVE_SPACE|JOIN_OR_SPLIT
+        supportedHandwritingGesturePreviewTypes=SELECT|SELECT_RANGE|DELETE|DELETE_RANGE
+        isStylusHandwritingEnabled=false
+        writingToolsEnabled=true
+        contentMimeTypes=null
+      imeBindingState:
+        mFocusedWindow=android.os.BinderProxy@676f138
+        mFocusedWindowSoftInputMode=STATE_HIDDEN|ADJUST_RESIZE|IS_FORWARD_NAVIGATION
+        mFocusedWindowClient=ClientState{d9e4f25 mUid=10265 mPid=20251 mSelfReportedDisplayId=0}
+      enabledSession=SessionState{uid=10265 pid=20251 method=2ed8b8d session=f224908 channel=ClientState{d9e4f25 mUid=10265 mPid=20251 mSelfReportedDisplayId=0} userId=0}
+      inFullscreenMode=false
+      imeDrawsNavBar=false
+      switchingController:
+        mSwitchingAwareRotationList:
+        mSwitchingUnawareRotationList:
+          rank=0 item=ImeSubtypeListItem{mImeName=vivo输入法Pro mSubtypeName=null mSubtypeIndex=0 mIsSystemLocale=false mIsSystemLanguage=false}
+          rank=1 item=ImeSubtypeListItem{mImeName=微信输入法 mSubtypeName=null mSubtypeIndex=-1 mIsSystemLocale=false mIsSystemLanguage=false}
+          rank=2 item=ImeSubtypeListItem{mImeName=百度输入法定制版 mSubtypeName=null mSubtypeIndex=0 mIsSystemLocale=false mIsSystemLanguage=false}
+          rank=3 item=ImeSubtypeListItem{mImeName=讯飞输入法 mSubtypeName=null mSubtypeIndex=-1 mIsSystemLocale=false mIsSystemLanguage=false}
+        mRotationList:
+          Static order:
+            i=0 item=ImeSubtypeListItem{mImeName=vivo输入法Pro mSubtypeName=null mSubtypeIndex=0 mIsSystemLocale=false mIsSystemLanguage=false}
+            i=1 item=ImeSubtypeListItem{mImeName=微信输入法 mSubtypeName=null mSubtypeIndex=-1 mIsSystemLocale=false mIsSystemLanguage=false}
+            i=2 item=ImeSubtypeListItem{mImeName=百度输入法定制版 mSubtypeName=null mSubtypeIndex=0 mIsSystemLocale=false mIsSystemLanguage=false}
+            i=3 item=ImeSubtypeListItem{mImeName=讯飞输入法 mSubtypeName=null mSubtypeIndex=-1 mIsSystemLocale=false mIsSystemLanguage=false}
+          Recency order:
+            i=0 item=ImeSubtypeListItem{mImeName=微信输入法 mSubtypeName=null mSubtypeIndex=-1 mIsSystemLocale=false mIsSystemLanguage=false}
+            i=1 item=ImeSubtypeListItem{mImeName=讯飞输入法 mSubtypeName=null mSubtypeIndex=-1 mIsSystemLocale=false mIsSystemLanguage=false}
+            i=2 item=ImeSubtypeListItem{mImeName=vivo输入法Pro mSubtypeName=null mSubtypeIndex=0 mIsSystemLocale=false mIsSystemLanguage=false}
+            i=3 item=ImeSubtypeListItem{mImeName=百度输入法定制版 mSubtypeName=null mSubtypeIndex=0 mIsSystemLocale=false mIsSystemLanguage=false}
+        mHardwareRotationList:
+          Static order:
+            i=0 item=ImeSubtypeListItem{mImeName=vivo输入法Pro mSubtypeName=null mSubtypeIndex=0 mIsSystemLocale=false mIsSystemLanguage=false}
+            i=1 item=ImeSubtypeListItem{mImeName=vivo输入法Pro mSubtypeName=null mSubtypeIndex=1 mIsSystemLocale=false mIsSystemLanguage=false}
+            i=2 item=ImeSubtypeListItem{mImeName=vivo输入法Pro mSubtypeName=null mSubtypeIndex=2 mIsSystemLocale=false mIsSystemLanguage=false}
+            i=3 item=ImeSubtypeListItem{mImeName=vivo输入法Pro mSubtypeName=null mSubtypeIndex=3 mIsSystemLocale=false mIsSystemLanguage=false}
+            i=4 item=ImeSubtypeListItem{mImeName=百度输入法定制版 mSubtypeName=null mSubtypeIndex=0 mIsSystemLocale=false mIsSystemLanguage=false}
+            i=5 item=ImeSubtypeListItem{mImeName=百度输入法定制版 mSubtypeName=null mSubtypeIndex=1 mIsSystemLocale=false mIsSystemLanguage=false}
+            i=6 item=ImeSubtypeListItem{mImeName=百度输入法定制版 mSubtypeName=null mSubtypeIndex=2 mIsSystemLocale=false mIsSystemLanguage=false}
+            i=7 item=ImeSubtypeListItem{mImeName=百度输入法定制版 mSubtypeName=null mSubtypeIndex=3 mIsSystemLocale=false mIsSystemLanguage=false}
+            i=8 item=ImeSubtypeListItem{mImeName=微信输入法 mSubtypeName=null mSubtypeIndex=-1 mIsSystemLocale=false mIsSystemLanguage=false}
+            i=9 item=ImeSubtypeListItem{mImeName=讯飞输入法 mSubtypeName=null mSubtypeIndex=-1 mIsSystemLocale=false mIsSystemLanguage=false}
+          Recency order:
+            i=0 item=ImeSubtypeListItem{mImeName=微信输入法 mSubtypeName=null mSubtypeIndex=-1 mIsSystemLocale=false mIsSystemLanguage=false}
+            i=1 item=ImeSubtypeListItem{mImeName=讯飞输入法 mSubtypeName=null mSubtypeIndex=-1 mIsSystemLocale=false mIsSystemLanguage=false}
+            i=2 item=ImeSubtypeListItem{mImeName=vivo输入法Pro mSubtypeName=null mSubtypeIndex=0 mIsSystemLocale=false mIsSystemLanguage=false}
+            i=3 item=ImeSubtypeListItem{mImeName=vivo输入法Pro mSubtypeName=null mSubtypeIndex=1 mIsSystemLocale=false mIsSystemLanguage=false}
+            i=4 item=ImeSubtypeListItem{mImeName=vivo输入法Pro mSubtypeName=null mSubtypeIndex=2 mIsSystemLocale=false mIsSystemLanguage=false}
+            i=5 item=ImeSubtypeListItem{mImeName=vivo输入法Pro mSubtypeName=null mSubtypeIndex=3 mIsSystemLocale=false mIsSystemLanguage=false}
+            i=6 item=ImeSubtypeListItem{mImeName=百度输入法定制版 mSubtypeName=null mSubtypeIndex=0 mIsSystemLocale=false mIsSystemLanguage=false}
+            i=7 item=ImeSubtypeListItem{mImeName=百度输入法定制版 mSubtypeName=null mSubtypeIndex=1 mIsSystemLocale=false mIsSystemLanguage=false}
+            i=8 item=ImeSubtypeListItem{mImeName=百度输入法定制版 mSubtypeName=null mSubtypeIndex=2 mIsSystemLocale=false mIsSystemLanguage=false}
+            i=9 item=ImeSubtypeListItem{mImeName=百度输入法定制版 mSubtypeName=null mSubtypeIndex=3 mIsSystemLocale=false mIsSystemLanguage=false}
+        User action since last switch: true
+      mLastEnabledInputMethodsStr=com.vivo.ai.ime.nex/com.vivo.ai.ime.main.IMEService:com.baidu.input_vivo/.ImeVivoService:com.tencent.wetype/.plugin.hld.WxHldService:com.iflytek.inputmethod/.FlyIME
+    userId=666
+      unlocked=true
+      hasMainConnection=false
+      isVisibleBound=false
+      boundToMethod=false
+      curClient=null
+      curEditorInfo: null
+      imeBindingState:
+        mFocusedWindow=null
+        mFocusedWindowSoftInputMode=STATE_UNSPECIFIED|ADJUST_UNSPECIFIED
+        mFocusedWindowClient=null
+      enabledSession=null
+      inFullscreenMode=false
+      imeDrawsNavBar=false
+      switchingController:
+        mSwitchingAwareRotationList:
+        mSwitchingUnawareRotationList:
+        mRotationList:
+          Static order:
+          Recency order:
+        mHardwareRotationList:
+          Static order:
+          Recency order:
+        User action since last switch: false
+      mLastEnabledInputMethodsStr=
+  mStartInputHistory:
+    StartInput #271:
+      time=2026-04-19 13:46:15.281 (timestamp=61492136) reason=WINDOW_FOCUS_GAIN restarting=false
+      imeToken=android.os.Binder@4c43888 [com.tencent.wetype/.plugin.hld.WxHldService] imeUserId=0 imeDisplayId=0
+      targetWin=android.os.BinderProxy@ace1c30 [com.bbk.launcher2] targetUserId=0 targetDisplayId=0 clientBindSeq=275
+      softInputMode=STATE_UNSPECIFIED|ADJUST_NOTHING
+      inputType=0x0 imeOptions=0x0 fieldId=0x0 fieldName=null actionId=0 actionLabel=null
+    StartInput #272:
+      time=2026-04-19 13:46:15.374 (timestamp=61492228) reason=WINDOW_FOCUS_GAIN restarting=false
+      imeToken=android.os.Binder@4c43888 [com.tencent.wetype/.plugin.hld.WxHldService] imeUserId=0 imeDisplayId=0
+      targetWin=android.os.BinderProxy@2eb9d75 [com.wterm.mobile] targetUserId=0 targetDisplayId=0 clientBindSeq=276
+      softInputMode=STATE_HIDDEN|ADJUST_RESIZE|IS_FORWARD_NAVIGATION
+      inputType=0x0 imeOptions=0x12000000 fieldId=0x0 fieldName=null actionId=0 actionLabel=null
+    StartInput #273:
+      time=2026-04-19 13:46:27.249 (timestamp=61504103) reason=APP_CALLED_RESTART_INPUT_API restarting=true
+      imeToken=android.os.Binder@4c43888 [com.tencent.wetype/.plugin.hld.WxHldService] imeUserId=0 imeDisplayId=0
+      targetWin=android.os.BinderProxy@2eb9d75 [com.wterm.mobile] targetUserId=0 targetDisplayId=0 clientBindSeq=277
+      softInputMode=STATE_HIDDEN|ADJUST_RESIZE|IS_FORWARD_NAVIGATION
+      inputType=0xa00a1 imeOptions=0x12000004 fieldId=0x7f0800c2 fieldName=null actionId=0 actionLabel=null
+    StartInput #274:
+      time=2026-04-19 13:46:38.965 (timestamp=61515820) reason=APP_CALLED_RESTART_INPUT_API restarting=true
+      imeToken=android.os.Binder@4c43888 [com.tencent.wetype/.plugin.hld.WxHldService] imeUserId=0 imeDisplayId=0
+      targetWin=android.os.BinderProxy@2eb9d75 [com.wterm.mobile] targetUserId=0 targetDisplayId=0 clientBindSeq=278
+      softInputMode=STATE_HIDDEN|ADJUST_RESIZE|IS_FORWARD_NAVIGATION
+      inputType=0xa00a1 imeOptions=0x12000004 fieldId=0x7f0800c2 fieldName=null actionId=0 actionLabel=null
+    StartInput #275:
+      time=2026-04-19 13:46:39.854 (timestamp=61516708) reason=APP_CALLED_RESTART_INPUT_API restarting=true
+      imeToken=android.os.Binder@4c43888 [com.tencent.wetype/.plugin.hld.WxHldService] imeUserId=0 imeDisplayId=0
+      targetWin=android.os.BinderProxy@2eb9d75 [com.wterm.mobile] targetUserId=0 targetDisplayId=0 clientBindSeq=279
+      softInputMode=STATE_HIDDEN|ADJUST_RESIZE|IS_FORWARD_NAVIGATION
+      inputType=0xa00a1 imeOptions=0x12000004 fieldId=0x7f0800c2 fieldName=null actionId=0 actionLabel=null
+    StartInput #276:
+      time=2026-04-19 13:46:40.552 (timestamp=61517407) reason=APP_CALLED_RESTART_INPUT_API restarting=true
+      imeToken=android.os.Binder@4c43888 [com.tencent.wetype/.plugin.hld.WxHldService] imeUserId=0 imeDisplayId=0
+      targetWin=android.os.BinderProxy@2eb9d75 [com.wterm.mobile] targetUserId=0 targetDisplayId=0 clientBindSeq=280
+      softInputMode=STATE_HIDDEN|ADJUST_RESIZE|IS_FORWARD_NAVIGATION
+      inputType=0xa00a1 imeOptions=0x12000004 fieldId=0x7f0800c2 fieldName=null actionId=0 actionLabel=null
+    StartInput #277:
+      time=2026-04-19 13:46:40.745 (timestamp=61517599) reason=APP_CALLED_RESTART_INPUT_API restarting=true
+      imeToken=android.os.Binder@4c43888 [com.tencent.wetype/.plugin.hld.WxHldService] imeUserId=0 imeDisplayId=0
+      targetWin=android.os.BinderProxy@2eb9d75 [com.wterm.mobile] targetUserId=0 targetDisplayId=0 clientBindSeq=281
+      softInputMode=STATE_HIDDEN|ADJUST_RESIZE|IS_FORWARD_NAVIGATION
+      inputType=0xa00a1 imeOptions=0x12000004 fieldId=0x7f0800c2 fieldName=null actionId=0 actionLabel=null
+    StartInput #278:
+      time=2026-04-19 13:46:40.930 (timestamp=61517784) reason=APP_CALLED_RESTART_INPUT_API restarting=true
+      imeToken=android.os.Binder@4c43888 [com.tencent.wetype/.plugin.hld.WxHldService] imeUserId=0 imeDisplayId=0
+      targetWin=android.os.BinderProxy@2eb9d75 [com.wterm.mobile] targetUserId=0 targetDisplayId=0 clientBindSeq=282
+      softInputMode=STATE_HIDDEN|ADJUST_RESIZE|IS_FORWARD_NAVIGATION
+      inputType=0xa00a1 imeOptions=0x12000004 fieldId=0x7f0800c2 fieldName=null actionId=0 actionLabel=null
+    StartInput #279:
+      time=2026-04-19 13:46:41.151 (timestamp=61518006) reason=APP_CALLED_RESTART_INPUT_API restarting=true
+      imeToken=android.os.Binder@4c43888 [com.tencent.wetype/.plugin.hld.WxHldService] imeUserId=0 imeDisplayId=0
+      targetWin=android.os.BinderProxy@2eb9d75 [com.wterm.mobile] targetUserId=0 targetDisplayId=0 clientBindSeq=283
+      softInputMode=STATE_HIDDEN|ADJUST_RESIZE|IS_FORWARD_NAVIGATION
+      inputType=0xa00a1 imeOptions=0x12000004 fieldId=0x7f0800c2 fieldName=null actionId=0 actionLabel=null
+    StartInput #280:
+      time=2026-04-19 13:48:18.278 (timestamp=61615132) reason=APP_CALLED_RESTART_INPUT_API restarting=true
+      imeToken=android.os.Binder@4c43888 [com.tencent.wetype/.plugin.hld.WxHldService] imeUserId=0 imeDisplayId=0
+      targetWin=android.os.BinderProxy@2eb9d75 [com.wterm.mobile] targetUserId=0 targetDisplayId=0 clientBindSeq=284
+      softInputMode=STATE_HIDDEN|ADJUST_RESIZE
+      inputType=0x0 imeOptions=0x12000000 fieldId=0x0 fieldName=null actionId=0 actionLabel=null
+    StartInput #281:
+      time=2026-04-19 13:48:18.670 (timestamp=61615524) reason=WINDOW_FOCUS_GAIN restarting=false
+      imeToken=android.os.Binder@4c43888 [com.tencent.wetype/.plugin.hld.WxHldService] imeUserId=0 imeDisplayId=0
+      targetWin=android.os.BinderProxy@ace1c30 [com.bbk.launcher2] targetUserId=0 targetDisplayId=0 clientBindSeq=285
+      softInputMode=STATE_UNSPECIFIED|ADJUST_NOTHING
+      inputType=0x0 imeOptions=0x0 fieldId=0x0 fieldName=null actionId=0 actionLabel=null
+    StartInput #282:
+      time=2026-04-19 13:50:44.274 (timestamp=61761128) reason=WINDOW_FOCUS_GAIN restarting=false
+      imeToken=android.os.Binder@4c43888 [com.tencent.wetype/.plugin.hld.WxHldService] imeUserId=0 imeDisplayId=0
+      targetWin=android.os.BinderProxy@1729126 [com.android.packageinstaller] targetUserId=0 targetDisplayId=0 clientBindSeq=286
+      softInputMode=STATE_UNSPECIFIED|ADJUST_RESIZE|IS_FORWARD_NAVIGATION
+      inputType=0x0 imeOptions=0x0 fieldId=0x0 fieldName=null actionId=0 actionLabel=null
+    StartInput #283:
+      time=2026-04-19 13:50:47.543 (timestamp=61764398) reason=WINDOW_FOCUS_GAIN restarting=false
+      imeToken=android.os.Binder@4c43888 [com.tencent.wetype/.plugin.hld.WxHldService] imeUserId=0 imeDisplayId=0
+      targetWin=android.os.BinderProxy@ace1c30 [com.bbk.launcher2] targetUserId=0 targetDisplayId=0 clientBindSeq=287
+      softInputMode=STATE_UNSPECIFIED|ADJUST_NOTHING
+      inputType=0x0 imeOptions=0x0 fieldId=0x0 fieldName=null actionId=0 actionLabel=null
+    StartInput #284:
+      time=2026-04-19 13:50:48.195 (timestamp=61765050) reason=SESSION_CREATED_BY_IME restarting=false
+      imeToken=android.os.Binder@4c43888 [com.tencent.wetype/.plugin.hld.WxHldService] imeUserId=0 imeDisplayId=0
+      targetWin=android.os.BinderProxy@881eb9 [com.wterm.mobile] targetUserId=0 targetDisplayId=0 clientBindSeq=288
+      softInputMode=STATE_HIDDEN|ADJUST_RESIZE|IS_FORWARD_NAVIGATION
+      inputType=0x0 imeOptions=0x12000000 fieldId=0x0 fieldName=null actionId=0 actionLabel=null
+    StartInput #285:
+      time=2026-04-19 13:50:50.589 (timestamp=61767444) reason=APP_CALLED_RESTART_INPUT_API restarting=true
+      imeToken=android.os.Binder@4c43888 [com.tencent.wetype/.plugin.hld.WxHldService] imeUserId=0 imeDisplayId=0
+      targetWin=android.os.BinderProxy@881eb9 [com.wterm.mobile] targetUserId=0 targetDisplayId=0 clientBindSeq=289
+      softInputMode=STATE_HIDDEN|ADJUST_RESIZE|IS_FORWARD_NAVIGATION
+      inputType=0xa00a1 imeOptions=0x12000004 fieldId=0x7f0800c2 fieldName=null actionId=0 actionLabel=null
+    StartInput #286:
+      time=2026-04-19 13:50:57.667 (timestamp=61774522) reason=APP_CALLED_RESTART_INPUT_API restarting=true
+      imeToken=android.os.Binder@4c43888 [com.tencent.wetype/.plugin.hld.WxHldService] imeUserId=0 imeDisplayId=0
+      targetWin=android.os.BinderProxy@881eb9 [com.wterm.mobile] targetUserId=0 targetDisplayId=0 clientBindSeq=290
+      softInputMode=STATE_HIDDEN|ADJUST_RESIZE|IS_FORWARD_NAVIGATION
+      inputType=0xa00a1 imeOptions=0x12000004 fieldId=0x7f0800c2 fieldName=null actionId=0 actionLabel=null
+    StartInput #287:
+      time=2026-04-19 13:50:58.866 (timestamp=61775720) reason=APP_CALLED_RESTART_INPUT_API restarting=true
+      imeToken=android.os.Binder@4c43888 [com.tencent.wetype/.plugin.hld.WxHldService] imeUserId=0 imeDisplayId=0
+      targetWin=android.os.BinderProxy@881eb9 [com.wterm.mobile] targetUserId=0 targetDisplayId=0 clientBindSeq=291
+      softInputMode=STATE_HIDDEN|ADJUST_RESIZE|IS_FORWARD_NAVIGATION
+      inputType=0xa00a1 imeOptions=0x12000004 fieldId=0x7f0800c2 fieldName=null actionId=0 actionLabel=null
+    StartInput #288:
+      time=2026-04-19 13:51:00.556 (timestamp=61777410) reason=APP_CALLED_RESTART_INPUT_API restarting=true
+      imeToken=android.os.Binder@4c43888 [com.tencent.wetype/.plugin.hld.WxHldService] imeUserId=0 imeDisplayId=0
+      targetWin=android.os.BinderProxy@881eb9 [com.wterm.mobile] targetUserId=0 targetDisplayId=0 clientBindSeq=292
+      softInputMode=STATE_HIDDEN|ADJUST_RESIZE|IS_FORWARD_NAVIGATION
+      inputType=0xa00a1 imeOptions=0x12000004 fieldId=0x7f0800c2 fieldName=null actionId=0 actionLabel=null
+    StartInput #289:
+      time=2026-04-19 13:54:49.072 (timestamp=62005927) reason=WINDOW_FOCUS_GAIN restarting=false
+      imeToken=android.os.Binder@4c43888 [com.tencent.wetype/.plugin.hld.WxHldService] imeUserId=0 imeDisplayId=0
+      targetWin=android.os.BinderProxy@a8f014c [com.android.packageinstaller] targetUserId=0 targetDisplayId=0 clientBindSeq=293
+      softInputMode=STATE_UNSPECIFIED|ADJUST_RESIZE|IS_FORWARD_NAVIGATION
+      inputType=0x0 imeOptions=0x0 fieldId=0x0 fieldName=null actionId=0 actionLabel=null
+    StartInput #290:
+      time=2026-04-19 13:54:52.164 (timestamp=62009018) reason=WINDOW_FOCUS_GAIN restarting=false
+      imeToken=android.os.Binder@4c43888 [com.tencent.wetype/.plugin.hld.WxHldService] imeUserId=0 imeDisplayId=0
+      targetWin=android.os.BinderProxy@ace1c30 [com.bbk.launcher2] targetUserId=0 targetDisplayId=0 clientBindSeq=294
+      softInputMode=STATE_UNSPECIFIED|ADJUST_NOTHING
+      inputType=0x0 imeOptions=0x0 fieldId=0x0 fieldName=null actionId=0 actionLabel=null
+    StartInput #291:
+      time=2026-04-19 13:54:52.746 (timestamp=62009600) reason=SESSION_CREATED_BY_IME restarting=false
+      imeToken=android.os.Binder@4c43888 [com.tencent.wetype/.plugin.hld.WxHldService] imeUserId=0 imeDisplayId=0
+      targetWin=android.os.BinderProxy@dc11beb [com.wterm.mobile] targetUserId=0 targetDisplayId=0 clientBindSeq=295
+      softInputMode=STATE_HIDDEN|ADJUST_RESIZE|IS_FORWARD_NAVIGATION
+      inputType=0x0 imeOptions=0x12000000 fieldId=0x0 fieldName=null actionId=0 actionLabel=null
+    StartInput #292:
+      time=2026-04-19 13:54:56.751 (timestamp=62013606) reason=APP_CALLED_RESTART_INPUT_API restarting=true
+      imeToken=android.os.Binder@4c43888 [com.tencent.wetype/.plugin.hld.WxHldService] imeUserId=0 imeDisplayId=0
+      targetWin=android.os.BinderProxy@dc11beb [com.wterm.mobile] targetUserId=0 targetDisplayId=0 clientBindSeq=296
+      softInputMode=STATE_HIDDEN|ADJUST_RESIZE|IS_FORWARD_NAVIGATION
+      inputType=0xa00a1 imeOptions=0x12000004 fieldId=0x7f0800c2 fieldName=null actionId=0 actionLabel=null
+    StartInput #293:
+      time=2026-04-19 13:55:01.863 (timestamp=62018718) reason=APP_CALLED_RESTART_INPUT_API restarting=true
+      imeToken=android.os.Binder@4c43888 [com.tencent.wetype/.plugin.hld.WxHldService] imeUserId=0 imeDisplayId=0
+      targetWin=android.os.BinderProxy@dc11beb [com.wterm.mobile] targetUserId=0 targetDisplayId=0 clientBindSeq=297
+      softInputMode=STATE_HIDDEN|ADJUST_RESIZE|IS_FORWARD_NAVIGATION
+      inputType=0xa00a1 imeOptions=0x12000004 fieldId=0x7f0800c2 fieldName=null actionId=0 actionLabel=null
+    StartInput #294:
+      time=2026-04-19 13:55:03.269 (timestamp=62020123) reason=APP_CALLED_RESTART_INPUT_API restarting=true
+      imeToken=android.os.Binder@4c43888 [com.tencent.wetype/.plugin.hld.WxHldService] imeUserId=0 imeDisplayId=0
+      targetWin=android.os.BinderProxy@dc11beb [com.wterm.mobile] targetUserId=0 targetDisplayId=0 clientBindSeq=298
+      softInputMode=STATE_HIDDEN|ADJUST_RESIZE|IS_FORWARD_NAVIGATION
+      inputType=0xa00a1 imeOptions=0x12000004 fieldId=0x7f0800c2 fieldName=null actionId=0 actionLabel=null
+    StartInput #295:
+      time=2026-04-19 13:55:03.920 (timestamp=62020774) reason=APP_CALLED_RESTART_INPUT_API restarting=true
+      imeToken=android.os.Binder@4c43888 [com.tencent.wetype/.plugin.hld.WxHldService] imeUserId=0 imeDisplayId=0
+      targetWin=android.os.BinderProxy@dc11beb [com.wterm.mobile] targetUserId=0 targetDisplayId=0 clientBindSeq=299
+      softInputMode=STATE_HIDDEN|ADJUST_RESIZE|IS_FORWARD_NAVIGATION
+      inputType=0xa00a1 imeOptions=0x12000004 fieldId=0x7f0800c2 fieldName=null actionId=0 actionLabel=null
+    StartInput #296:
+      time=2026-04-19 13:55:05.454 (timestamp=62022309) reason=APP_CALLED_RESTART_INPUT_API restarting=true
+      imeToken=android.os.Binder@4c43888 [com.tencent.wetype/.plugin.hld.WxHldService] imeUserId=0 imeDisplayId=0
+      targetWin=android.os.BinderProxy@dc11beb [com.wterm.mobile] targetUserId=0 targetDisplayId=0 clientBindSeq=300
+      softInputMode=STATE_HIDDEN|ADJUST_RESIZE|IS_FORWARD_NAVIGATION
+      inputType=0xa00a1 imeOptions=0x12000004 fieldId=0x7f0800c2 fieldName=null actionId=0 actionLabel=null
+    StartInput #297:
+      time=2026-04-19 13:55:06.006 (timestamp=62022861) reason=APP_CALLED_RESTART_INPUT_API restarting=true
+      imeToken=android.os.Binder@4c43888 [com.tencent.wetype/.plugin.hld.WxHldService] imeUserId=0 imeDisplayId=0
+      targetWin=android.os.BinderProxy@dc11beb [com.wterm.mobile] targetUserId=0 targetDisplayId=0 clientBindSeq=301
+      softInputMode=STATE_HIDDEN|ADJUST_RESIZE|IS_FORWARD_NAVIGATION
+      inputType=0xa00a1 imeOptions=0x12000004 fieldId=0x7f0800c2 fieldName=null actionId=0 actionLabel=null
+    StartInput #298:
+      time=2026-04-19 13:56:22.022 (timestamp=62098876) reason=WINDOW_FOCUS_GAIN restarting=false
+      imeToken=android.os.Binder@4c43888 [com.tencent.wetype/.plugin.hld.WxHldService] imeUserId=0 imeDisplayId=0
+      targetWin=android.os.BinderProxy@aecfe55 [com.android.packageinstaller] targetUserId=0 targetDisplayId=0 clientBindSeq=302
+      softInputMode=STATE_UNSPECIFIED|ADJUST_RESIZE|IS_FORWARD_NAVIGATION
+      inputType=0x0 imeOptions=0x0 fieldId=0x0 fieldName=null actionId=0 actionLabel=null
+    StartInput #299:
+      time=2026-04-19 13:56:26.277 (timestamp=62103132) reason=WINDOW_FOCUS_GAIN restarting=false
+      imeToken=android.os.Binder@4c43888 [com.tencent.wetype/.plugin.hld.WxHldService] imeUserId=0 imeDisplayId=0
+      targetWin=android.os.BinderProxy@dc11beb [com.wterm.mobile] targetUserId=0 targetDisplayId=0 clientBindSeq=303
+      softInputMode=STATE_HIDDEN|ADJUST_RESIZE
+      inputType=0xa00a1 imeOptions=0x12000004 fieldId=0x7f0800c2 fieldName=null actionId=0 actionLabel=null
+    StartInput #300:
+      time=2026-04-19 13:56:26.359 (timestamp=62103213) reason=WINDOW_FOCUS_GAIN restarting=false
+      imeToken=android.os.Binder@4c43888 [com.tencent.wetype/.plugin.hld.WxHldService] imeUserId=0 imeDisplayId=0
+      targetWin=android.os.BinderProxy@ace1c30 [com.bbk.launcher2] targetUserId=0 targetDisplayId=0 clientBindSeq=304
+      softInputMode=STATE_UNSPECIFIED|ADJUST_NOTHING
+      inputType=0x0 imeOptions=0x0 fieldId=0x0 fieldName=null actionId=0 actionLabel=null
+    StartInput #301:
+      time=2026-04-19 13:56:26.960 (timestamp=62103814) reason=SESSION_CREATED_BY_IME restarting=false
+      imeToken=android.os.Binder@4c43888 [com.tencent.wetype/.plugin.hld.WxHldService] imeUserId=0 imeDisplayId=0
+      targetWin=android.os.BinderProxy@676f138 [com.wterm.mobile] targetUserId=0 targetDisplayId=0 clientBindSeq=305
+      softInputMode=STATE_HIDDEN|ADJUST_RESIZE|IS_FORWARD_NAVIGATION
+      inputType=0x0 imeOptions=0x12000000 fieldId=0x0 fieldName=null actionId=0 actionLabel=null
+    StartInput #302:
+      time=2026-04-19 13:56:28.532 (timestamp=62105387) reason=APP_CALLED_RESTART_INPUT_API restarting=true
+      imeToken=android.os.Binder@4c43888 [com.tencent.wetype/.plugin.hld.WxHldService] imeUserId=0 imeDisplayId=0
+      targetWin=android.os.BinderProxy@676f138 [com.wterm.mobile] targetUserId=0 targetDisplayId=0 clientBindSeq=306
+      softInputMode=STATE_HIDDEN|ADJUST_RESIZE|IS_FORWARD_NAVIGATION
+      inputType=0xa00a1 imeOptions=0x12000004 fieldId=0x7f0800c2 fieldName=null actionId=0 actionLabel=null
+  mSoftInputShowHideHistory:
+    SoftInputShowHide[0] #130:
+      time=2026-04-19 13:50:57.668 (timestamp=61774523)
+      reason=SHOW_SOFT_INPUT inFullscreenMode=false
+      requestClient=ClientState{17e827c mUid=10265 mPid=17428 mSelfReportedDisplayId=0}
+      focusedWindowName=Window:f67a2fe type=1 com.wterm.mobile/com.wterm.mobile.MainActivity
+      requestWindowName=Window:f67a2fe type=1 com.wterm.mobile/com.wterm.mobile.MainActivity
+      imeControlTargetName=Window:f67a2fe type=1 com.wterm.mobile/com.wterm.mobile.MainActivity
+      imeTargetNameFromWm=Window:f67a2fe type=1 com.wterm.mobile/com.wterm.mobile.MainActivity
+      imeSurfaceParentName=Surface(name=ActivityRecord{61180450 u0 com.wterm.mobile/.MainActivity t101 d0})/@0x5106cf4
+      editorInfo: inputType=0 privateImeOptions=null fieldId (viewId)=0
+      focusedWindowSoftInputMode=STATE_HIDDEN|ADJUST_RESIZE|IS_FORWARD_NAVIGATION
+    SoftInputShowHide[0] #131:
+      time=2026-04-19 13:50:58.866 (timestamp=61775721)
+      reason=SHOW_SOFT_INPUT inFullscreenMode=false
+      requestClient=ClientState{17e827c mUid=10265 mPid=17428 mSelfReportedDisplayId=0}
+      focusedWindowName=Window:f67a2fe type=1 com.wterm.mobile/com.wterm.mobile.MainActivity
+      requestWindowName=Window:f67a2fe type=1 com.wterm.mobile/com.wterm.mobile.MainActivity
+      imeControlTargetName=Window:f67a2fe type=1 com.wterm.mobile/com.wterm.mobile.MainActivity
+      imeTargetNameFromWm=Window:f67a2fe type=1 com.wterm.mobile/com.wterm.mobile.MainActivity
+      imeSurfaceParentName=Surface(name=ActivityRecord{61180450 u0 com.wterm.mobile/.MainActivity t101 d0})/@0x5106cf4
+      editorInfo: inputType=0 privateImeOptions=null fieldId (viewId)=0
+      focusedWindowSoftInputMode=STATE_HIDDEN|ADJUST_RESIZE|IS_FORWARD_NAVIGATION
+    SoftInputShowHide[0] #132:
+      time=2026-04-19 13:51:00.557 (timestamp=61777411)
+      reason=SHOW_SOFT_INPUT inFullscreenMode=false
+      requestClient=ClientState{17e827c mUid=10265 mPid=17428 mSelfReportedDisplayId=0}
+      focusedWindowName=Window:f67a2fe type=1 com.wterm.mobile/com.wterm.mobile.MainActivity
+      requestWindowName=Window:f67a2fe type=1 com.wterm.mobile/com.wterm.mobile.MainActivity
+      imeControlTargetName=Window:f67a2fe type=1 com.wterm.mobile/com.wterm.mobile.MainActivity
+      imeTargetNameFromWm=Window:f67a2fe type=1 com.wterm.mobile/com.wterm.mobile.MainActivity
+      imeSurfaceParentName=Surface(name=ActivityRecord{61180450 u0 com.wterm.mobile/.MainActivity t101 d0})/@0x5106cf4
+      editorInfo: inputType=0 privateImeOptions=null fieldId (viewId)=0
+      focusedWindowSoftInputMode=STATE_HIDDEN|ADJUST_RESIZE|IS_FORWARD_NAVIGATION
+    SoftInputShowHide[0] #133:
+      time=2026-04-19 13:54:49.076 (timestamp=62005931)
+      reason=HIDE_SOFT_INPUT inFullscreenMode=false
+      requestClient=ClientState{373362c mUid=10069 mPid=30195 mSelfReportedDisplayId=0}
+      focusedWindowName=Window:e10e595 type=1 com.android.packageinstaller/com.android.packageinstaller.PackageInterceptActivity
+      requestWindowName=Window:e10e595 type=1 com.android.packageinstaller/com.android.packageinstaller.PackageInterceptActivity
+      imeControlTargetName=Window:e10e595 type=1 com.android.packageinstaller/com.android.packageinstaller.PackageInterceptActivity
+      imeTargetNameFromWm=Window:e10e595 type=1 com.android.packageinstaller/com.android.packageinstaller.PackageInterceptActivity
+      imeSurfaceParentName=Surface(name=ActivityRecord{8320919 u0 com.android.packageinstaller/.PackageInterceptActivity t102 d0})/@0x46e796d
+      editorInfo: inputType=0 privateImeOptions=null fieldId (viewId)=0
+      focusedWindowSoftInputMode=STATE_UNSPECIFIED|ADJUST_RESIZE|IS_FORWARD_NAVIGATION
+    SoftInputShowHide[0] #134:
+      time=2026-04-19 13:54:56.757 (timestamp=62013611)
+      reason=SHOW_SOFT_INPUT inFullscreenMode=false
+      requestClient=ClientState{797637e mUid=10265 mPid=19258 mSelfReportedDisplayId=0}
+      focusedWindowName=Window:47cad48 type=1 com.wterm.mobile/com.wterm.mobile.MainActivity
+      requestWindowName=Window:47cad48 type=1 com.wterm.mobile/com.wterm.mobile.MainActivity
+      imeControlTargetName=Window:47cad48 type=1 com.wterm.mobile/com.wterm.mobile.MainActivity
+      imeTargetNameFromWm=Window:47cad48 type=1 com.wterm.mobile/com.wterm.mobile.MainActivity
+      imeSurfaceParentName=Surface(name=ActivityRecord{78899491 u0 com.wterm.mobile/.MainActivity t103 d0})/@0x845eae0
+      editorInfo: inputType=0 privateImeOptions=null fieldId (viewId)=0
+      focusedWindowSoftInputMode=STATE_HIDDEN|ADJUST_RESIZE|IS_FORWARD_NAVIGATION
+    SoftInputShowHide[0] #135:
+      time=2026-04-19 13:55:01.864 (timestamp=62018718)
+      reason=SHOW_SOFT_INPUT inFullscreenMode=false
+      requestClient=ClientState{797637e mUid=10265 mPid=19258 mSelfReportedDisplayId=0}
+      focusedWindowName=Window:47cad48 type=1 com.wterm.mobile/com.wterm.mobile.MainActivity
+      requestWindowName=Window:47cad48 type=1 com.wterm.mobile/com.wterm.mobile.MainActivity
+      imeControlTargetName=Window:47cad48 type=1 com.wterm.mobile/com.wterm.mobile.MainActivity
+      imeTargetNameFromWm=Window:47cad48 type=1 com.wterm.mobile/com.wterm.mobile.MainActivity
+      imeSurfaceParentName=Surface(name=ActivityRecord{78899491 u0 com.wterm.mobile/.MainActivity t103 d0})/@0x845eae0
+      editorInfo: inputType=0 privateImeOptions=null fieldId (viewId)=0
+      focusedWindowSoftInputMode=STATE_HIDDEN|ADJUST_RESIZE|IS_FORWARD_NAVIGATION
+    SoftInputShowHide[0] #136:
+      time=2026-04-19 13:55:03.269 (timestamp=62020124)
+      reason=SHOW_SOFT_INPUT inFullscreenMode=false
+      requestClient=ClientState{797637e mUid=10265 mPid=19258 mSelfReportedDisplayId=0}
+      focusedWindowName=Window:47cad48 type=1 com.wterm.mobile/com.wterm.mobile.MainActivity
+      requestWindowName=Window:47cad48 type=1 com.wterm.mobile/com.wterm.mobile.MainActivity
+      imeControlTargetName=Window:47cad48 type=1 com.wterm.mobile/com.wterm.mobile.MainActivity
+      imeTargetNameFromWm=Window:47cad48 type=1 com.wterm.mobile/com.wterm.mobile.MainActivity
+      imeSurfaceParentName=Surface(name=ActivityRecord{78899491 u0 com.wterm.mobile/.MainActivity t103 d0})/@0x845eae0
+      editorInfo: inputType=0 privateImeOptions=null fieldId (viewId)=0
+      focusedWindowSoftInputMode=STATE_HIDDEN|ADJUST_RESIZE|IS_FORWARD_NAVIGATION
+    SoftInputShowHide[0] #137:
+      time=2026-04-19 13:55:03.920 (timestamp=62020775)
+      reason=SHOW_SOFT_INPUT inFullscreenMode=false
+      requestClient=ClientState{797637e mUid=10265 mPid=19258 mSelfReportedDisplayId=0}
+      focusedWindowName=Window:47cad48 type=1 com.wterm.mobile/com.wterm.mobile.MainActivity
+      requestWindowName=Window:47cad48 type=1 com.wterm.mobile/com.wterm.mobile.MainActivity
+      imeControlTargetName=Window:47cad48 type=1 com.wterm.mobile/com.wterm.mobile.MainActivity
+      imeTargetNameFromWm=Window:47cad48 type=1 com.wterm.mobile/com.wterm.mobile.MainActivity
+      imeSurfaceParentName=Surface(name=ActivityRecord{78899491 u0 com.wterm.mobile/.MainActivity t103 d0})/@0x845eae0
+      editorInfo: inputType=0 privateImeOptions=null fieldId (viewId)=0
+      focusedWindowSoftInputMode=STATE_HIDDEN|ADJUST_RESIZE|IS_FORWARD_NAVIGATION
+    SoftInputShowHide[0] #138:
+      time=2026-04-19 13:55:05.455 (timestamp=62022310)
+      reason=SHOW_SOFT_INPUT inFullscreenMode=false
+      requestClient=ClientState{797637e mUid=10265 mPid=19258 mSelfReportedDisplayId=0}
+      focusedWindowName=Window:47cad48 type=1 com.wterm.mobile/com.wterm.mobile.MainActivity
+      requestWindowName=Window:47cad48 type=1 com.wterm.mobile/com.wterm.mobile.MainActivity
+      imeControlTargetName=Window:47cad48 type=1 com.wterm.mobile/com.wterm.mobile.MainActivity
+      imeTargetNameFromWm=Window:47cad48 type=1 com.wterm.mobile/com.wterm.mobile.MainActivity
+      imeSurfaceParentName=Surface(name=ActivityRecord{78899491 u0 com.wterm.mobile/.MainActivity t103 d0})/@0x845eae0
+      editorInfo: inputType=0 privateImeOptions=null fieldId (viewId)=0
+      focusedWindowSoftInputMode=STATE_HIDDEN|ADJUST_RESIZE|IS_FORWARD_NAVIGATION
+    SoftInputShowHide[0] #139:
+      time=2026-04-19 13:55:06.007 (timestamp=62022862)
+      reason=SHOW_SOFT_INPUT inFullscreenMode=false
+      requestClient=ClientState{797637e mUid=10265 mPid=19258 mSelfReportedDisplayId=0}
+      focusedWindowName=Window:47cad48 type=1 com.wterm.mobile/com.wterm.mobile.MainActivity
+      requestWindowName=Window:47cad48 type=1 com.wterm.mobile/com.wterm.mobile.MainActivity
+      imeControlTargetName=Window:47cad48 type=1 com.wterm.mobile/com.wterm.mobile.MainActivity
+      imeTargetNameFromWm=Window:47cad48 type=1 com.wterm.mobile/com.wterm.mobile.MainActivity
+      imeSurfaceParentName=Surface(name=ActivityRecord{78899491 u0 com.wterm.mobile/.MainActivity t103 d0})/@0x845eae0
+      editorInfo: inputType=0 privateImeOptions=null fieldId (viewId)=0
+      focusedWindowSoftInputMode=STATE_HIDDEN|ADJUST_RESIZE|IS_FORWARD_NAVIGATION
+    SoftInputShowHide[0] #140:
+      time=2026-04-19 13:56:22.025 (timestamp=62098880)
+      reason=HIDE_SOFT_INPUT inFullscreenMode=false
+      requestClient=ClientState{373362c mUid=10069 mPid=30195 mSelfReportedDisplayId=0}
+      focusedWindowName=Window:724606a type=1 com.android.packageinstaller/com.android.packageinstaller.PackageInterceptActivity
+      requestWindowName=Window:724606a type=1 com.android.packageinstaller/com.android.packageinstaller.PackageInterceptActivity
+      imeControlTargetName=Window:724606a type=1 com.android.packageinstaller/com.android.packageinstaller.PackageInterceptActivity
+      imeTargetNameFromWm=Window:724606a type=1 com.android.packageinstaller/com.android.packageinstaller.PackageInterceptActivity
+      imeSurfaceParentName=Surface(name=ActivityRecord{88973685 u0 com.android.packageinstaller/.PackageInterceptActivity t104 d0})/@0x9ddb17b
+      editorInfo: inputType=0 privateImeOptions=null fieldId (viewId)=0
+      focusedWindowSoftInputMode=STATE_UNSPECIFIED|ADJUST_RESIZE|IS_FORWARD_NAVIGATION
+    SoftInputShowHide[0] #141:
+      time=2026-04-19 13:56:26.302 (timestamp=62103157)
+      reason=SHOW_SOFT_INPUT inFullscreenMode=false
+      requestClient=ClientState{797637e mUid=10265 mPid=19258 mSelfReportedDisplayId=0}
+      focusedWindowName=Window:47cad48 type=1 com.wterm.mobile/com.wterm.mobile.MainActivity
+      requestWindowName=Window:47cad48 type=1 com.wterm.mobile/com.wterm.mobile.MainActivity
+      imeControlTargetName=Window:724606a type=1 com.android.packageinstaller/com.android.packageinstaller.PackageInterceptActivity
+      imeTargetNameFromWm=Window:378d0a9 type=1 com.bbk.launcher2/com.bbk.launcher2.Launcher
+      imeSurfaceParentName=Surface(name=ActivityRecord{88973685 u0 com.android.packageinstaller/.PackageInterceptActivity t104 d0})/@0x9ddb17b
+      editorInfo: inputType=655521 privateImeOptions=null fieldId (viewId)=2131230914
+      focusedWindowSoftInputMode=STATE_HIDDEN|ADJUST_RESIZE
+    SoftInputShowHide[0] #142:
+      time=2026-04-19 13:56:26.312 (timestamp=62103167)
+      reason=HIDE_REMOVE_CLIENT inFullscreenMode=false
+      requestClient=ClientState{797637e mUid=10265 mPid=19258 mSelfReportedDisplayId=0}
+      focusedWindowName=Window:47cad48 type=1 com.wterm.mobile/com.wterm.mobile.MainActivity
+      requestWindowName=Window:47cad48 type=1 com.wterm.mobile/com.wterm.mobile.MainActivity
+      imeControlTargetName=Window:47cad48 type=1 com.wterm.mobile/com.wterm.mobile.MainActivity
+      imeTargetNameFromWm=Window:378d0a9 type=1 com.bbk.launcher2/com.bbk.launcher2.Launcher
+      imeSurfaceParentName=Surface(name=ActivityRecord{88973685 u0 com.android.packageinstaller/.PackageInterceptActivity t104 d0})/@0x9ddb17b
+      editorInfo: inputType=655521 privateImeOptions=null fieldId (viewId)=2131230914
+      focusedWindowSoftInputMode=STATE_HIDDEN|ADJUST_RESIZE
+    SoftInputShowHide[0] #143:
+      time=2026-04-19 13:56:26.365 (timestamp=62103220)
+      reason=SHOW_SOFT_INPUT inFullscreenMode=false
+      requestClient=ClientState{c553903 mUid=10098 mPid=5422 mSelfReportedDisplayId=0}
+      focusedWindowName=Window:378d0a9 type=1 com.bbk.launcher2/com.bbk.launcher2.Launcher
+      requestWindowName=Window:378d0a9 type=1 com.bbk.launcher2/com.bbk.launcher2.Launcher
+      imeControlTargetName=Window:47cad48 type=1 com.wterm.mobile/com.wterm.mobile.MainActivity
+      imeTargetNameFromWm=Window:378d0a9 type=1 com.bbk.launcher2/com.bbk.launcher2.Launcher
+      imeSurfaceParentName=Surface(name=ActivityRecord{88973685 u0 com.android.packageinstaller/.PackageInterceptActivity t104 d0})/@0x9ddb17b
+      editorInfo: inputType=0 privateImeOptions=null fieldId (viewId)=0
+      focusedWindowSoftInputMode=STATE_UNSPECIFIED|ADJUST_NOTHING
+    SoftInputShowHide[0] #144:
+      time=2026-04-19 13:56:26.384 (timestamp=62103239)
+      reason=HIDE_SOFT_INPUT inFullscreenMode=false
+      requestClient=ClientState{c553903 mUid=10098 mPid=5422 mSelfReportedDisplayId=0}
+      focusedWindowName=Window:378d0a9 type=1 com.bbk.launcher2/com.bbk.launcher2.Launcher
+      requestWindowName=Window:378d0a9 type=1 com.bbk.launcher2/com.bbk.launcher2.Launcher
+      imeControlTargetName=Window:378d0a9 type=1 com.bbk.launcher2/com.bbk.launcher2.Launcher
+      imeTargetNameFromWm=Window:378d0a9 type=1 com.bbk.launcher2/com.bbk.launcher2.Launcher
+      imeSurfaceParentName=Surface(name=ActivityRecord{32254967 u0 com.bbk.launcher2/.Launcher t6 d0})/@0x5e65f94
+      editorInfo: inputType=0 privateImeOptions=null fieldId (viewId)=0
+      focusedWindowSoftInputMode=STATE_UNSPECIFIED|ADJUST_NOTHING
+    SoftInputShowHide[0] #145:
+      time=2026-04-19 13:56:28.537 (timestamp=62105392)
+      reason=SHOW_SOFT_INPUT inFullscreenMode=false
+      requestClient=ClientState{d9e4f25 mUid=10265 mPid=20251 mSelfReportedDisplayId=0}
+      focusedWindowName=Window:773f511 type=1 com.wterm.mobile/com.wterm.mobile.MainActivity
+      requestWindowName=Window:773f511 type=1 com.wterm.mobile/com.wterm.mobile.MainActivity
+      imeControlTargetName=Window:773f511 type=1 com.wterm.mobile/com.wterm.mobile.MainActivity
+      imeTargetNameFromWm=Window:773f511 type=1 com.wterm.mobile/com.wterm.mobile.MainActivity
+      imeSurfaceParentName=Surface(name=ActivityRecord{82051081 u0 com.wterm.mobile/.MainActivity t105 d0})/@0xef50ff
+      editorInfo: inputType=0 privateImeOptions=null fieldId (viewId)=0
+      focusedWindowSoftInputMode=STATE_HIDDEN|ADJUST_RESIZE|IS_FORWARD_NAVIGATION
+  mImeTrackerService#History:
+    mLiveEntries: 0 elements
+    mEntries: 100 elements
+      #704 TYPE_SHOW - STATUS_CANCEL - com.wterm.mobile:bcf70fb9 (0ms):
+        startTime=2026-04-19 13:46:40.931 ORIGIN_CLIENT
+        reason=SHOW_SOFT_INPUT PHASE_CLIENT_APPLY_ANIMATION
+        requestWindowName=not set
+      #701 TYPE_SHOW - STATUS_CANCEL - com.wterm.mobile:9e1b9d6 (220ms):
+        startTime=2026-04-19 13:46:40.745 ORIGIN_SERVER
+        reason=ATTACH_NEW_INPUT PHASE_WM_ABORT_SHOW_IME_POST_LAYOUT
+        requestWindowName=Window:5c9e10a type=1 com.wterm.mobile/com.wterm.mobile.MainActivity
+      #705 TYPE_SHOW - STATUS_CANCEL - com.wterm.mobile:63e5abe3 (0ms):
+        startTime=2026-04-19 13:46:41.127 ORIGIN_CLIENT
+        reason=SHOW_SOFT_INPUT PHASE_CLIENT_APPLY_ANIMATION
+        requestWindowName=not set
+      #706 TYPE_SHOW - STATUS_CANCEL - com.wterm.mobile:31e9bc56 (1ms):
+        startTime=2026-04-19 13:46:41.151 ORIGIN_CLIENT
+        reason=SHOW_SOFT_INPUT PHASE_CLIENT_APPLY_ANIMATION
+        requestWindowName=not set
+      #703 TYPE_SHOW - STATUS_CANCEL - com.wterm.mobile:bb1a60f9 (240ms):
+        startTime=2026-04-19 13:46:40.930 ORIGIN_SERVER
+        reason=ATTACH_NEW_INPUT PHASE_WM_ABORT_SHOW_IME_POST_LAYOUT
+        requestWindowName=Window:5c9e10a type=1 com.wterm.mobile/com.wterm.mobile.MainActivity
+      #708 TYPE_SHOW - STATUS_CANCEL - com.wterm.mobile:cf98d85f (1ms):
+        startTime=2026-04-19 13:46:41.323 ORIGIN_CLIENT
+        reason=SHOW_SOFT_INPUT PHASE_CLIENT_APPLY_ANIMATION
+        requestWindowName=not set
+      #709 TYPE_SHOW - STATUS_CANCEL - com.wterm.mobile:340a49c3 (1ms):
+        startTime=2026-04-19 13:46:41.528 ORIGIN_CLIENT
+        reason=SHOW_SOFT_INPUT PHASE_CLIENT_APPLY_ANIMATION
+        requestWindowName=not set
+      #707 TYPE_SHOW - STATUS_TIMEOUT - com.wterm.mobile:812c211b (9999ms):
+        startTime=2026-04-19 13:46:41.152 ORIGIN_SERVER
+        reason=ATTACH_NEW_INPUT PHASE_WM_NOTIFY_IME_VISIBILITY_CHANGED_FROM_CLIENT
+        requestWindowName=Window:5c9e10a type=1 com.wterm.mobile/com.wterm.mobile.MainActivity
+      #712 TYPE_HIDE - STATUS_CANCEL - com.wterm.mobile:89cc108e (0ms):
+        startTime=2026-04-19 13:48:18.608 ORIGIN_SERVER
+        reason=HIDE_REMOVE_CLIENT PHASE_SERVER_SHOULD_HIDE
+        requestWindowName=not set
+      #710 TYPE_HIDE - STATUS_SUCCESS - com.wterm.mobile:88d6fd4f (340ms):
+        startTime=2026-04-19 13:48:18.274 ORIGIN_CLIENT
+        reason=HIDE_SOFT_INPUT PHASE_WM_NOTIFY_IME_VISIBILITY_CHANGED_FROM_CLIENT
+        requestWindowName=Window:5c9e10a type=1 com.wterm.mobile/com.wterm.mobile.MainActivity
+      #711 TYPE_HIDE - STATUS_SUCCESS - com.wterm.mobile:6dc1edca (13ms):
+        startTime=2026-04-19 13:48:18.605 ORIGIN_SERVER
+        reason=HIDE_REMOVE_CLIENT PHASE_CLIENT_NOTIFY_IME_VISIBILITY_CHANGED
+        requestWindowName=Window:5c9e10a type=1 com.wterm.mobile/com.wterm.mobile.MainActivity
+      #714 TYPE_HIDE - STATUS_CANCEL - com.bbk.launcher2:740438da (0ms):
+        startTime=2026-04-19 13:48:18.670 ORIGIN_SERVER
+        reason=HIDE_UNSPECIFIED_WINDOW PHASE_CLIENT_ALREADY_HIDDEN
+        requestWindowName=not set
+      #715 TYPE_HIDE - STATUS_CANCEL - system_server:89cef5b3 (0ms):
+        startTime=2026-04-19 13:48:18.671 ORIGIN_SERVER
+        reason=IME_REQUESTED_CHANGED_LISTENER PHASE_SERVER_SHOULD_HIDE
+        requestWindowName=not set
+      #716 TYPE_SHOW - STATUS_CANCEL - system_server:a94be432 (1ms):
+        startTime=2026-04-19 13:48:18.685 ORIGIN_SERVER
+        reason=CONTROLS_CHANGED PHASE_CLIENT_ON_CONTROLS_CHANGED
+        requestWindowName=not set
+      #717 TYPE_HIDE - STATUS_CANCEL - system_server:19895135 (0ms):
+        startTime=2026-04-19 13:48:19.139 ORIGIN_SERVER
+        reason=IME_REQUESTED_CHANGED_LISTENER PHASE_SERVER_SHOULD_HIDE
+        requestWindowName=not set
+      #713 TYPE_SHOW - STATUS_TIMEOUT - system_server:5db05cc6 (10001ms):
+        startTime=2026-04-19 13:48:18.661 ORIGIN_SERVER
+        reason=CONTROLS_CHANGED PHASE_WM_GET_CONTROL_WITH_LEASH
+        requestWindowName=not set
+      #718 TYPE_HIDE - STATUS_CANCEL - com.android.packageinstaller:8f5f8a05 (1ms):
+        startTime=2026-04-19 13:50:44.273 ORIGIN_SERVER
+        reason=HIDE_UNSPECIFIED_WINDOW PHASE_CLIENT_ALREADY_HIDDEN
+        requestWindowName=not set
+      #719 TYPE_HIDE - STATUS_CANCEL - system_server:b70929a6 (0ms):
+        startTime=2026-04-19 13:50:44.275 ORIGIN_SERVER
+        reason=IME_REQUESTED_CHANGED_LISTENER PHASE_SERVER_SHOULD_HIDE
+        requestWindowName=not set
+      #720 TYPE_HIDE - STATUS_CANCEL - com.bbk.launcher2:664bcebe (0ms):
+        startTime=2026-04-19 13:50:47.543 ORIGIN_SERVER
+        reason=HIDE_UNSPECIFIED_WINDOW PHASE_CLIENT_ALREADY_HIDDEN
+        requestWindowName=not set
+      #721 TYPE_HIDE - STATUS_CANCEL - system_server:bba3e911 (0ms):
+        startTime=2026-04-19 13:50:47.548 ORIGIN_SERVER
+        reason=IME_REQUESTED_CHANGED_LISTENER PHASE_SERVER_SHOULD_HIDE
+        requestWindowName=not set
+      #722 TYPE_HIDE - STATUS_CANCEL - system_server:7c666256 (0ms):
+        startTime=2026-04-19 13:50:48.196 ORIGIN_SERVER
+        reason=IME_REQUESTED_CHANGED_LISTENER PHASE_SERVER_SHOULD_HIDE
+        requestWindowName=not set
+      #723 TYPE_SHOW - STATUS_SUCCESS - com.wterm.mobile:d2bd1197 (368ms):
+        startTime=2026-04-19 13:50:50.589 ORIGIN_CLIENT
+        reason=SHOW_SOFT_INPUT PHASE_CLIENT_ANIMATION_FINISHED_SHOW
+        requestWindowName=Window:f67a2fe type=1 com.wterm.mobile/com.wterm.mobile.MainActivity
+      #724 TYPE_SHOW - STATUS_CANCEL - com.wterm.mobile:8586ce4f (1ms):
+        startTime=2026-04-19 13:50:57.667 ORIGIN_CLIENT
+        reason=SHOW_SOFT_INPUT PHASE_CLIENT_APPLY_ANIMATION
+        requestWindowName=not set
+      #726 TYPE_SHOW - STATUS_CANCEL - com.wterm.mobile:fb519da6 (1ms):
+        startTime=2026-04-19 13:50:58.018 ORIGIN_CLIENT
+        reason=SHOW_SOFT_INPUT PHASE_CLIENT_APPLY_ANIMATION
+        requestWindowName=not set
+      #727 TYPE_SHOW - STATUS_CANCEL - com.wterm.mobile:37481ae4 (2ms):
+        startTime=2026-04-19 13:50:58.434 ORIGIN_CLIENT
+        reason=SHOW_SOFT_INPUT PHASE_CLIENT_APPLY_ANIMATION
+        requestWindowName=not set
+      #728 TYPE_SHOW - STATUS_CANCEL - com.wterm.mobile:c2beef7c (1ms):
+        startTime=2026-04-19 13:50:58.865 ORIGIN_CLIENT
+        reason=SHOW_SOFT_INPUT PHASE_CLIENT_APPLY_ANIMATION
+        requestWindowName=not set
+      #725 TYPE_SHOW - STATUS_CANCEL - com.wterm.mobile:c23decf4 (1201ms):
+        startTime=2026-04-19 13:50:57.667 ORIGIN_SERVER
+        reason=ATTACH_NEW_INPUT PHASE_WM_ABORT_SHOW_IME_POST_LAYOUT
+        requestWindowName=Window:f67a2fe type=1 com.wterm.mobile/com.wterm.mobile.MainActivity
+      #730 TYPE_SHOW - STATUS_CANCEL - com.wterm.mobile:e277d2e3 (1ms):
+        startTime=2026-04-19 13:50:59.215 ORIGIN_CLIENT
+        reason=SHOW_SOFT_INPUT PHASE_CLIENT_APPLY_ANIMATION
+        requestWindowName=not set
+      #731 TYPE_SHOW - STATUS_CANCEL - com.wterm.mobile:58229f1f (2ms):
+        startTime=2026-04-19 13:50:59.635 ORIGIN_CLIENT
+        reason=SHOW_SOFT_INPUT PHASE_CLIENT_APPLY_ANIMATION
+        requestWindowName=not set
+      #732 TYPE_SHOW - STATUS_CANCEL - com.wterm.mobile:b51b7ef7 (0ms):
+        startTime=2026-04-19 13:51:00.555 ORIGIN_CLIENT
+        reason=SHOW_SOFT_INPUT PHASE_CLIENT_APPLY_ANIMATION
+        requestWindowName=not set
+      #729 TYPE_SHOW - STATUS_CANCEL - com.wterm.mobile:ed7023e2 (1694ms):
+        startTime=2026-04-19 13:50:58.866 ORIGIN_SERVER
+        reason=ATTACH_NEW_INPUT PHASE_WM_ABORT_SHOW_IME_POST_LAYOUT
+        requestWindowName=Window:f67a2fe type=1 com.wterm.mobile/com.wterm.mobile.MainActivity
+      #733 TYPE_SHOW - STATUS_TIMEOUT - com.wterm.mobile:2ed62dd2 (10000ms):
+        startTime=2026-04-19 13:51:00.556 ORIGIN_SERVER
+        reason=ATTACH_NEW_INPUT PHASE_WM_NOTIFY_IME_VISIBILITY_CHANGED_FROM_CLIENT
+        requestWindowName=Window:f67a2fe type=1 com.wterm.mobile/com.wterm.mobile.MainActivity
+      #734 TYPE_SHOW - STATUS_CANCEL - system_server:5215b7ac (1ms):
+        startTime=2026-04-19 13:54:49.066 ORIGIN_SERVER
+        reason=CONTROLS_CHANGED PHASE_CLIENT_ON_CONTROLS_CHANGED
+        requestWindowName=not set
+      #735 TYPE_HIDE - STATUS_CANCEL - com.android.packageinstaller:e1896b64 (1ms):
+        startTime=2026-04-19 13:54:49.072 ORIGIN_SERVER
+        reason=HIDE_UNSPECIFIED_WINDOW PHASE_CLIENT_ALREADY_HIDDEN
+        requestWindowName=not set
+      #737 TYPE_SHOW - STATUS_CANCEL - system_server:89a7c110 (1ms):
+        startTime=2026-04-19 13:54:49.104 ORIGIN_SERVER
+        reason=CONTROLS_CHANGED PHASE_CLIENT_ON_CONTROLS_CHANGED
+        requestWindowName=not set
+      #736 TYPE_HIDE - STATUS_SUCCESS - system_server:d520a786 (33ms):
+        startTime=2026-04-19 13:54:49.074 ORIGIN_SERVER
+        reason=IME_REQUESTED_CHANGED_LISTENER PHASE_CLIENT_NOTIFY_IME_VISIBILITY_CHANGED
+        requestWindowName=Window:e10e595 type=1 com.android.packageinstaller/com.android.packageinstaller.PackageInterceptActivity
+      #738 TYPE_HIDE - STATUS_CANCEL - system_server:71dcce56 (0ms):
+        startTime=2026-04-19 13:54:49.628 ORIGIN_SERVER
+        reason=IME_REQUESTED_CHANGED_LISTENER PHASE_SERVER_SHOULD_HIDE
+        requestWindowName=not set
+      #739 TYPE_HIDE - STATUS_CANCEL - com.bbk.launcher2:af7dfd4e (1ms):
+        startTime=2026-04-19 13:54:52.163 ORIGIN_SERVER
+        reason=HIDE_UNSPECIFIED_WINDOW PHASE_CLIENT_ALREADY_HIDDEN
+        requestWindowName=not set
+      #740 TYPE_HIDE - STATUS_CANCEL - system_server:cee5947d (17ms):
+        startTime=2026-04-19 13:54:52.165 ORIGIN_SERVER
+        reason=IME_REQUESTED_CHANGED_LISTENER PHASE_SERVER_SHOULD_HIDE
+        requestWindowName=not set
+      #741 TYPE_HIDE - STATUS_CANCEL - system_server:10d12d15 (1ms):
+        startTime=2026-04-19 13:54:52.747 ORIGIN_SERVER
+        reason=IME_REQUESTED_CHANGED_LISTENER PHASE_SERVER_SHOULD_HIDE
+        requestWindowName=not set
+      #742 TYPE_SHOW - STATUS_SUCCESS - com.wterm.mobile:ae03504c (368ms):
+        startTime=2026-04-19 13:54:56.751 ORIGIN_CLIENT
+        reason=SHOW_SOFT_INPUT PHASE_CLIENT_ANIMATION_FINISHED_SHOW
+        requestWindowName=Window:47cad48 type=1 com.wterm.mobile/com.wterm.mobile.MainActivity
+      #743 TYPE_SHOW - STATUS_CANCEL - com.wterm.mobile:7cfaccb (0ms):
+        startTime=2026-04-19 13:55:01.863 ORIGIN_CLIENT
+        reason=SHOW_SOFT_INPUT PHASE_CLIENT_APPLY_ANIMATION
+        requestWindowName=not set
+      #745 TYPE_SHOW - STATUS_CANCEL - com.wterm.mobile:22a43edd (0ms):
+        startTime=2026-04-19 13:55:02.212 ORIGIN_CLIENT
+        reason=SHOW_SOFT_INPUT PHASE_CLIENT_APPLY_ANIMATION
+        requestWindowName=not set
+      #746 TYPE_SHOW - STATUS_CANCEL - com.wterm.mobile:8e7f01f7 (1ms):
+        startTime=2026-04-19 13:55:02.255 ORIGIN_CLIENT
+        reason=SHOW_SOFT_INPUT PHASE_CLIENT_APPLY_ANIMATION
+        requestWindowName=not set
+      #747 TYPE_SHOW - STATUS_CANCEL - com.wterm.mobile:387d29f7 (1ms):
+        startTime=2026-04-19 13:55:02.338 ORIGIN_CLIENT
+        reason=SHOW_SOFT_INPUT PHASE_CLIENT_APPLY_ANIMATION
+        requestWindowName=not set
+      #748 TYPE_SHOW - STATUS_CANCEL - com.wterm.mobile:31d13b1c (1ms):
+        startTime=2026-04-19 13:55:03.268 ORIGIN_CLIENT
+        reason=SHOW_SOFT_INPUT PHASE_CLIENT_APPLY_ANIMATION
+        requestWindowName=not set
+      #744 TYPE_SHOW - STATUS_CANCEL - com.wterm.mobile:54aa2499 (1416ms):
+        startTime=2026-04-19 13:55:01.863 ORIGIN_SERVER
+        reason=ATTACH_NEW_INPUT PHASE_WM_ABORT_SHOW_IME_POST_LAYOUT
+        requestWindowName=Window:47cad48 type=1 com.wterm.mobile/com.wterm.mobile.MainActivity
+      #750 TYPE_SHOW - STATUS_CANCEL - com.wterm.mobile:68f9bb22 (1ms):
+        startTime=2026-04-19 13:55:03.620 ORIGIN_CLIENT
+        reason=SHOW_SOFT_INPUT PHASE_CLIENT_APPLY_ANIMATION
+        requestWindowName=not set
+      #751 TYPE_SHOW - STATUS_CANCEL - com.wterm.mobile:4f7d6bee (1ms):
+        startTime=2026-04-19 13:55:03.642 ORIGIN_CLIENT
+        reason=SHOW_SOFT_INPUT PHASE_CLIENT_APPLY_ANIMATION
+        requestWindowName=not set
+      #752 TYPE_SHOW - STATUS_CANCEL - com.wterm.mobile:35edff7b (2ms):
+        startTime=2026-04-19 13:55:03.730 ORIGIN_CLIENT
+        reason=SHOW_SOFT_INPUT PHASE_CLIENT_APPLY_ANIMATION
+        requestWindowName=not set
+      #753 TYPE_SHOW - STATUS_CANCEL - com.wterm.mobile:9fcfffa7 (1ms):
+        startTime=2026-04-19 13:55:03.919 ORIGIN_CLIENT
+        reason=SHOW_SOFT_INPUT PHASE_CLIENT_APPLY_ANIMATION
+        requestWindowName=not set
+      #749 TYPE_SHOW - STATUS_CANCEL - com.wterm.mobile:3eb34a65 (656ms):
+        startTime=2026-04-19 13:55:03.269 ORIGIN_SERVER
+        reason=ATTACH_NEW_INPUT PHASE_WM_ABORT_SHOW_IME_POST_LAYOUT
+        requestWindowName=Window:47cad48 type=1 com.wterm.mobile/com.wterm.mobile.MainActivity
+      #755 TYPE_SHOW - STATUS_CANCEL - com.wterm.mobile:782888eb (1ms):
+        startTime=2026-04-19 13:55:04.272 ORIGIN_CLIENT
+        reason=SHOW_SOFT_INPUT PHASE_CLIENT_APPLY_ANIMATION
+        requestWindowName=not set
+      #756 TYPE_SHOW - STATUS_CANCEL - com.wterm.mobile:eb34890e (1ms):
+        startTime=2026-04-19 13:55:04.301 ORIGIN_CLIENT
+        reason=SHOW_SOFT_INPUT PHASE_CLIENT_APPLY_ANIMATION
+        requestWindowName=not set
+      #757 TYPE_SHOW - STATUS_CANCEL - com.wterm.mobile:e5166d13 (1ms):
+        startTime=2026-04-19 13:55:04.387 ORIGIN_CLIENT
+        reason=SHOW_SOFT_INPUT PHASE_CLIENT_APPLY_ANIMATION
+        requestWindowName=not set
+      #758 TYPE_SHOW - STATUS_CANCEL - com.wterm.mobile:c00f7d24 (0ms):
+        startTime=2026-04-19 13:55:05.454 ORIGIN_CLIENT
+        reason=SHOW_SOFT_INPUT PHASE_CLIENT_APPLY_ANIMATION
+        requestWindowName=not set
+      #754 TYPE_SHOW - STATUS_CANCEL - com.wterm.mobile:ae23b2e (1538ms):
+        startTime=2026-04-19 13:55:03.920 ORIGIN_SERVER
+        reason=ATTACH_NEW_INPUT PHASE_WM_ABORT_SHOW_IME_POST_LAYOUT
+        requestWindowName=Window:47cad48 type=1 com.wterm.mobile/com.wterm.mobile.MainActivity
+      #760 TYPE_SHOW - STATUS_CANCEL - com.wterm.mobile:90369ccf (1ms):
+        startTime=2026-04-19 13:55:05.805 ORIGIN_CLIENT
+        reason=SHOW_SOFT_INPUT PHASE_CLIENT_APPLY_ANIMATION
+        requestWindowName=not set
+      #761 TYPE_SHOW - STATUS_CANCEL - com.wterm.mobile:d6fe450 (1ms):
+        startTime=2026-04-19 13:55:05.835 ORIGIN_CLIENT
+        reason=SHOW_SOFT_INPUT PHASE_CLIENT_APPLY_ANIMATION
+        requestWindowName=not set
+      #762 TYPE_SHOW - STATUS_CANCEL - com.wterm.mobile:43669b8e (1ms):
+        startTime=2026-04-19 13:55:05.923 ORIGIN_CLIENT
+        reason=SHOW_SOFT_INPUT PHASE_CLIENT_APPLY_ANIMATION
+        requestWindowName=not set
+      #763 TYPE_SHOW - STATUS_CANCEL - com.wterm.mobile:606578a (1ms):
+        startTime=2026-04-19 13:55:06.006 ORIGIN_CLIENT
+        reason=SHOW_SOFT_INPUT PHASE_CLIENT_APPLY_ANIMATION
+        requestWindowName=not set
+      #759 TYPE_SHOW - STATUS_CANCEL - com.wterm.mobile:377624bb (555ms):
+        startTime=2026-04-19 13:55:05.455 ORIGIN_SERVER
+        reason=ATTACH_NEW_INPUT PHASE_WM_ABORT_SHOW_IME_POST_LAYOUT
+        requestWindowName=Window:47cad48 type=1 com.wterm.mobile/com.wterm.mobile.MainActivity
+      #765 TYPE_SHOW - STATUS_CANCEL - com.wterm.mobile:60bbab25 (2ms):
+        startTime=2026-04-19 13:55:06.358 ORIGIN_CLIENT
+        reason=SHOW_SOFT_INPUT PHASE_CLIENT_APPLY_ANIMATION
+        requestWindowName=not set
+      #766 TYPE_SHOW - STATUS_CANCEL - com.wterm.mobile:a8c77f90 (1ms):
+        startTime=2026-04-19 13:55:06.386 ORIGIN_CLIENT
+        reason=SHOW_SOFT_INPUT PHASE_CLIENT_APPLY_ANIMATION
+        requestWindowName=not set
+      #767 TYPE_SHOW - STATUS_CANCEL - com.wterm.mobile:81d84c94 (1ms):
+        startTime=2026-04-19 13:55:06.475 ORIGIN_CLIENT
+        reason=SHOW_SOFT_INPUT PHASE_CLIENT_APPLY_ANIMATION
+        requestWindowName=not set
+      #764 TYPE_SHOW - STATUS_TIMEOUT - com.wterm.mobile:ef001a20 (10000ms):
+        startTime=2026-04-19 13:55:06.007 ORIGIN_SERVER
+        reason=ATTACH_NEW_INPUT PHASE_WM_NOTIFY_IME_VISIBILITY_CHANGED_FROM_CLIENT
+        requestWindowName=Window:47cad48 type=1 com.wterm.mobile/com.wterm.mobile.MainActivity
+      #768 TYPE_HIDE - STATUS_CANCEL - com.android.packageinstaller:5cb973fe (1ms):
+        startTime=2026-04-19 13:56:22.021 ORIGIN_SERVER
+        reason=HIDE_UNSPECIFIED_WINDOW PHASE_CLIENT_ALREADY_HIDDEN
+        requestWindowName=not set
+      #769 TYPE_SHOW - STATUS_CANCEL - system_server:bbe1efda (2ms):
+        startTime=2026-04-19 13:56:22.023 ORIGIN_SERVER
+        reason=CONTROLS_CHANGED PHASE_CLIENT_ON_CONTROLS_CHANGED
+        requestWindowName=not set
+      #771 TYPE_SHOW - STATUS_CANCEL - system_server:f08085e3 (1ms):
+        startTime=2026-04-19 13:56:22.040 ORIGIN_SERVER
+        reason=CONTROLS_CHANGED PHASE_CLIENT_ON_CONTROLS_CHANGED
+        requestWindowName=not set
+      #770 TYPE_HIDE - STATUS_SUCCESS - system_server:b6302f35 (21ms):
+        startTime=2026-04-19 13:56:22.023 ORIGIN_SERVER
+        reason=IME_REQUESTED_CHANGED_LISTENER PHASE_CLIENT_NOTIFY_IME_VISIBILITY_CHANGED
+        requestWindowName=Window:724606a type=1 com.android.packageinstaller/com.android.packageinstaller.PackageInterceptActivity
+      #772 TYPE_HIDE - STATUS_CANCEL - system_server:8ef99187 (0ms):
+        startTime=2026-04-19 13:56:22.551 ORIGIN_SERVER
+        reason=IME_REQUESTED_CHANGED_LISTENER PHASE_SERVER_SHOULD_HIDE
+        requestWindowName=not set
+      #774 TYPE_SHOW - STATUS_FAIL - com.wterm.mobile:c2aad5a4 (1ms):
+        startTime=2026-04-19 13:56:26.302 ORIGIN_SERVER
+        reason=SHOW_RESTORE_IME_VISIBILITY PHASE_SERVER_CLIENT_INVOKER
+        requestWindowName=not set
+      #773 TYPE_SHOW - STATUS_FAIL - com.wterm.mobile:44eb1f86 (59ms):
+        startTime=2026-04-19 13:56:26.277 ORIGIN_SERVER
+        reason=ATTACH_NEW_INPUT PHASE_WM_ABORT_SHOW_IME_POST_LAYOUT
+        requestWindowName=Window:47cad48 type=1 com.wterm.mobile/com.wterm.mobile.MainActivity
+      #776 TYPE_HIDE - STATUS_SUCCESS - com.wterm.mobile:49367a98 (31ms):
+        startTime=2026-04-19 13:56:26.309 ORIGIN_SERVER
+        reason=HIDE_REMOVE_CLIENT PHASE_WM_NOTIFY_IME_VISIBILITY_CHANGED_FROM_CLIENT
+        requestWindowName=Window:47cad48 type=1 com.wterm.mobile/com.wterm.mobile.MainActivity
+      #778 TYPE_HIDE - STATUS_CANCEL - com.wterm.mobile:bf5366e7 (0ms):
+        startTime=2026-04-19 13:56:26.356 ORIGIN_SERVER
+        reason=HIDE_REMOVE_CLIENT PHASE_SERVER_SHOULD_HIDE
+        requestWindowName=not set
+      #779 TYPE_HIDE - STATUS_CANCEL - com.bbk.launcher2:ec8cbe59 (3ms):
+        startTime=2026-04-19 13:56:26.359 ORIGIN_SERVER
+        reason=HIDE_UNSPECIFIED_WINDOW PHASE_CLIENT_ALREADY_HIDDEN
+        requestWindowName=not set
+      #775 TYPE_SHOW - STATUS_CANCEL - system_server:5757e6e5 (85ms):
+        startTime=2026-04-19 13:56:26.306 ORIGIN_SERVER
+        reason=IME_REQUESTED_CHANGED_LISTENER PHASE_CLIENT_ON_CONTROLS_CHANGED
+        requestWindowName=Window:378d0a9 type=1 com.bbk.launcher2/com.bbk.launcher2.Launcher
+      #780 TYPE_HIDE - STATUS_SUCCESS - system_server:c7649030 (33ms):
+        startTime=2026-04-19 13:56:26.379 ORIGIN_SERVER
+        reason=IME_REQUESTED_CHANGED_LISTENER PHASE_WM_NOTIFY_IME_VISIBILITY_CHANGED_FROM_CLIENT
+        requestWindowName=Window:378d0a9 type=1 com.bbk.launcher2/com.bbk.launcher2.Launcher
+      #781 TYPE_SHOW - STATUS_CANCEL - system_server:dd3aed3f (3ms):
+        startTime=2026-04-19 13:56:26.639 ORIGIN_SERVER
+        reason=CONTROLS_CHANGED PHASE_CLIENT_ON_CONTROLS_CHANGED
+        requestWindowName=not set
+      #782 TYPE_HIDE - STATUS_CANCEL - system_server:491ad08d (1ms):
+        startTime=2026-04-19 13:56:26.916 ORIGIN_SERVER
+        reason=IME_REQUESTED_CHANGED_LISTENER PHASE_SERVER_SHOULD_HIDE
+        requestWindowName=not set
+      #783 TYPE_HIDE - STATUS_CANCEL - system_server:2e57ef1d (0ms):
+        startTime=2026-04-19 13:56:26.961 ORIGIN_SERVER
+        reason=IME_REQUESTED_CHANGED_LISTENER PHASE_SERVER_SHOULD_HIDE
+        requestWindowName=not set
+      #784 TYPE_SHOW - STATUS_SUCCESS - com.wterm.mobile:8b5fca0c (377ms):
+        startTime=2026-04-19 13:56:28.532 ORIGIN_CLIENT
+        reason=SHOW_SOFT_INPUT PHASE_CLIENT_ANIMATION_FINISHED_SHOW
+        requestWindowName=Window:773f511 type=1 com.wterm.mobile/com.wterm.mobile.MainActivity
+      #785 TYPE_SHOW - STATUS_CANCEL - com.wterm.mobile:1872409d (1ms):
+        startTime=2026-04-19 13:56:32.367 ORIGIN_CLIENT
+        reason=SHOW_SOFT_INPUT PHASE_CLIENT_APPLY_ANIMATION
+        requestWindowName=not set
+      #786 TYPE_SHOW - STATUS_CANCEL - com.wterm.mobile:afbe30e5 (1ms):
+        startTime=2026-04-19 13:56:32.625 ORIGIN_CLIENT
+        reason=SHOW_SOFT_INPUT PHASE_CLIENT_APPLY_ANIMATION
+        requestWindowName=not set
+      #787 TYPE_SHOW - STATUS_CANCEL - com.wterm.mobile:2c669584 (1ms):
+        startTime=2026-04-19 13:56:32.657 ORIGIN_CLIENT
+        reason=SHOW_SOFT_INPUT PHASE_CLIENT_APPLY_ANIMATION
+        requestWindowName=not set
+      #788 TYPE_SHOW - STATUS_CANCEL - com.wterm.mobile:9058c6f5 (0ms):
+        startTime=2026-04-19 13:56:32.772 ORIGIN_CLIENT
+        reason=SHOW_SOFT_INPUT PHASE_CLIENT_APPLY_ANIMATION
+        requestWindowName=not set
+      #789 TYPE_SHOW - STATUS_CANCEL - com.wterm.mobile:dce3090a (0ms):
+        startTime=2026-04-19 13:56:33.164 ORIGIN_CLIENT
+        reason=SHOW_SOFT_INPUT PHASE_CLIENT_APPLY_ANIMATION
+        requestWindowName=not set
+      #790 TYPE_SHOW - STATUS_CANCEL - com.wterm.mobile:d94f0683 (1ms):
+        startTime=2026-04-19 13:56:33.456 ORIGIN_CLIENT
+        reason=SHOW_SOFT_INPUT PHASE_CLIENT_APPLY_ANIMATION
+        requestWindowName=not set
+      #791 TYPE_SHOW - STATUS_CANCEL - com.wterm.mobile:ae28d75b (1ms):
+        startTime=2026-04-19 13:56:33.487 ORIGIN_CLIENT
+        reason=SHOW_SOFT_INPUT PHASE_CLIENT_APPLY_ANIMATION
+        requestWindowName=not set
+      #792 TYPE_SHOW - STATUS_CANCEL - com.wterm.mobile:78413ade (1ms):
+        startTime=2026-04-19 13:56:33.592 ORIGIN_CLIENT
+        reason=SHOW_SOFT_INPUT PHASE_CLIENT_APPLY_ANIMATION
+        requestWindowName=not set
+      #793 TYPE_SHOW - STATUS_CANCEL - com.wterm.mobile:763f771b (1ms):
+        startTime=2026-04-19 13:56:33.855 ORIGIN_CLIENT
+        reason=SHOW_SOFT_INPUT PHASE_CLIENT_APPLY_ANIMATION
+        requestWindowName=not set
+      #794 TYPE_SHOW - STATUS_CANCEL - com.wterm.mobile:57c07486 (2ms):
+        startTime=2026-04-19 13:56:34.110 ORIGIN_CLIENT
+        reason=SHOW_SOFT_INPUT PHASE_CLIENT_APPLY_ANIMATION
+        requestWindowName=not set
+      #795 TYPE_SHOW - STATUS_CANCEL - com.wterm.mobile:e609449c (0ms):
+        startTime=2026-04-19 13:56:34.142 ORIGIN_CLIENT
+        reason=SHOW_SOFT_INPUT PHASE_CLIENT_APPLY_ANIMATION
+        requestWindowName=not set
+      #796 TYPE_SHOW - STATUS_CANCEL - com.wterm.mobile:1f7de9b (1ms):
+        startTime=2026-04-19 13:56:34.232 ORIGIN_CLIENT
+        reason=SHOW_SOFT_INPUT PHASE_CLIENT_APPLY_ANIMATION
+        requestWindowName=not set
+      #797 TYPE_SHOW - STATUS_CANCEL - com.wterm.mobile:31e0e926 (1ms):
+        startTime=2026-04-19 13:56:34.696 ORIGIN_CLIENT
+        reason=SHOW_SOFT_INPUT PHASE_CLIENT_APPLY_ANIMATION
+        requestWindowName=not set
+      #798 TYPE_SHOW - STATUS_CANCEL - com.wterm.mobile:9ace419 (2ms):
+        startTime=2026-04-19 13:56:34.981 ORIGIN_CLIENT
+        reason=SHOW_SOFT_INPUT PHASE_CLIENT_APPLY_ANIMATION
+        requestWindowName=not set
+      #799 TYPE_SHOW - STATUS_CANCEL - com.wterm.mobile:5adc50ad (1ms):
+        startTime=2026-04-19 13:56:35.011 ORIGIN_CLIENT
+        reason=SHOW_SOFT_INPUT PHASE_CLIENT_APPLY_ANIMATION
+        requestWindowName=not set
+      #800 TYPE_SHOW - STATUS_CANCEL - com.wterm.mobile:fd639cb1 (2ms):
+        startTime=2026-04-19 13:56:35.101 ORIGIN_CLIENT
+        reason=SHOW_SOFT_INPUT PHASE_CLIENT_APPLY_ANIMATION
+        requestWindowName=not set
+      #777 TYPE_SHOW - STATUS_TIMEOUT - system_server:e1d593bb (10000ms):
+        startTime=2026-04-19 13:56:26.349 ORIGIN_SERVER
+        reason=CONTROLS_CHANGED PHASE_WM_GET_CONTROL_WITH_LEASH
+        requestWindowName=not set
+      #801 TYPE_SHOW - STATUS_TIMEOUT - system_server:1288828f (10007ms):
+        startTime=2026-04-19 13:57:30.081 ORIGIN_SERVER
+        reason=CONTROLS_CHANGED PHASE_WM_GET_CONTROL_WITH_LEASH
+        requestWindowName=not set
+  UserId=0
+    mBindingController:
+      mSelectedMethodId=com.tencent.wetype/.plugin.hld.WxHldService
+      mCurrentSubtype=null
+      mCurSeq=306
+      mCurId=com.tencent.wetype/.plugin.hld.WxHldService
+      mHasMainConnection=true
+      mVisibleBound=true
+      mCurToken=android.os.Binder@4c43888
+      mCurTokenDisplayId=0
+      mCurHostInputToken=null
+      mCurIntent=Intent { act=android.view.InputMethod xflg=0x4 cmp=com.tencent.wetype/.plugin.hld.WxHldService (has extras) }
+      mCurMethod=com.android.server.inputmethod.IInputMethodInvoker@541f4b7
+      mImeWindowVis=3
+      mBackDisposition=0
+      mDisplayIdToShowIme=0
+      mDeviceIdToShowIme=0
+      mSupportsStylusHw=false
+      mSupportsConnectionlessStylusHw=false
+    mCurClient=ClientState{d9e4f25 mUid=10265 mPid=20251 mSelfReportedDisplayId=0}
+    mFocusedWindowPerceptible={android.os.BinderProxy@676f138=true, android.os.BinderProxy@50bca08=true, android.os.BinderProxy@dc11beb=true, android.os.BinderProxy@ace1c30=false, android.os.BinderProxy@aecfe55=true, android.os.BinderProxy@11dd08c=false, null=true, android.os.BinderProxy@857aaa4=true, android.os.BinderProxy@a11dc9b=true, android.os.BinderProxy@7e92867=true, android.os.BinderProxy@9db4dcb=true, android.os.BinderProxy@1ce2901=true, android.os.BinderProxy@941ce3d=true, android.os.BinderProxy@af0e755=true, android.os.BinderProxy@b5878f3=true, android.os.BinderProxy@a9efb44=true, android.os.BinderProxy@ab6d087=true, android.os.BinderProxy@7550a4f=true, android.os.BinderProxy@b91bad2=true}
+    mImeBindingState:
+      mFocusedWindow=android.os.BinderProxy@676f138
+      mFocusedWindowSoftInputMode=STATE_HIDDEN|ADJUST_RESIZE|IS_FORWARD_NAVIGATION
+      mFocusedWindowClient=ClientState{d9e4f25 mUid=10265 mPid=20251 mSelfReportedDisplayId=0}
+    mBoundToMethod=true
+    mEnabledSession=SessionState{uid=10265 pid=20251 method=2ed8b8d session=f224908 channel=ClientState{d9e4f25 mUid=10265 mPid=20251 mSelfReportedDisplayId=0} userId=0}
+    mVisibilityStateComputer:
+      mRequestedShowExplicitly=true mShowForced=false
+      mImeHiddenByDisplayPolicy=false
+      mInputShown=true
+      mLastImeTargetWindow=android.os.BinderProxy@676f138
+    mInFullscreenMode=false
+    Input Methods:
+      InputMethod #0:
+        mId=com.tencent.wetype/.plugin.hld.WxHldService mSettingsActivityName=com.tencent.wetype.plugin.hld.reactnative.activity.ImeMainSettingActivity mLanguageSettingsActivityName=null mIsVrOnly=false mIsVirtualDeviceOnly=false mSupportsSwitchingToNextInputMethod=false mInlineSuggestionsEnabled=false mSupportsInlineSuggestionsWithTouchExploration=false mSuppressesSpellChecker=false mShowInInputMethodPicker=true mSupportsStylusHandwriting=false mSupportsConnectionlessStylusHandwriting=false mStylusHandwritingSettingsActivityAttr=null
+        mIsDefaultResId=0x0
+        Service:
+          priority=0 preferredOrder=0 match=0x108000 specificIndex=-1 isDefault=false
+          ServiceInfo:
+            name=com.tencent.wetype.plugin.hld.WxHldService
+            packageName=com.tencent.wetype
+            labelRes=0x7f1102eb nonLocalizedLabel=null icon=0x0 banner=0x0
+            processName=com.tencent.wetype:hld
+            enabled=true exported=true directBootAware=false
+            permission=android.permission.BIND_INPUT_METHOD
+            flags=0x0
+            ApplicationInfo:
+              name=com.tencent.wetype.HldApplication
+              packageName=com.tencent.wetype
+              labelRes=0x7f1102eb nonLocalizedLabel=null icon=0x7f0e0003 banner=0x0
+              className=com.tencent.wetype.HldApplication
+              processName=com.tencent.wetype
+              taskAffinity=com.tencent.wetype
+              uid=10348 flags=0x38983e44 privateFlags=0xac001100 theme=0x7f12013d
+              requiresSmallestWidthDp=0 compatibleWidthLimitDp=0 largestWidthLimitDp=0
+              sourceDir=/data/app/~~EDQ-2g3Tg2tBm2zpWT-OAg==/com.tencent.wetype-6Z1vW6Zp4FVtDHhVU4dZZA==/base.apk
+              resourceDirs=[]
+              overlayPaths=[/data/resource-cache/com.android.systemui-neutral-RYY6.frro, /data/resource-cache/com.android.systemui-accent-T4TS.frro, /data/resource-cache/com.android.systemui-dynamic-cGM5.frro, /data/resource-cache/com.android.systemui-vivo-9LuA.frro]
+              seinfo=default:targetSdkVersion=34
+              seinfoUser=:complete
+              dataDir=/data/user/0/com.tencent.wetype
+              deviceProtectedDataDir=/data/user_de/0/com.tencent.wetype
+              credentialProtectedDataDir=/data/user/0/com.tencent.wetype
+              sharedLibraryFiles=[/system/framework/org.apache.http.legacy.jar, /system_ext/framework/androidx.window.extensions.jar, /system_ext/framework/androidx.window.sidecar.jar]
+              enabled=true minSdkVersion=24 targetSdkVersion=34 versionCode=50201 targetSandboxVersion=1
+              supportsRtl=false
+              fullBackupContent=true
+              crossProfile=false
+              networkSecurityConfigRes=0x7f140001
+              HiddenApiEnforcementPolicy=2
+              usesNonSdkApi=false
+              allowsPlaybackCapture=true
+              nativeHeapZeroInitialized=0
+              enableOnBackInvokedCallback=false
+              allowCrossUidActivitySwitchFromBelow=true
+              mPageSizeAppCompatFlags=0
+              createTimestamp=62103310
+        InputMethodSubtype array: count=0
+      InputMethod #1:
+        mId=com.vivo.vtouch/com.vivo.livetext.input.VTouchInputCameraService mSettingsActivityName=com.vivo.camerascan.input.ImePreferences mLanguageSettingsActivityName=null mIsVrOnly=false mIsVirtualDeviceOnly=false mSupportsSwitchingToNextInputMethod=true mInlineSuggestionsEnabled=false mSupportsInlineSuggestionsWithTouchExploration=false mSuppressesSpellChecker=false mShowInInputMethodPicker=true mSupportsStylusHandwriting=false mSupportsConnectionlessStylusHandwriting=false mStylusHandwritingSettingsActivityAttr=null
+        mIsDefaultResId=0x0
+        Service:
+          priority=0 preferredOrder=0 match=0x108000 specificIndex=-1 isDefault=false
+          ServiceInfo:
+            name=com.vivo.livetext.input.VTouchInputCameraService
+            packageName=com.vivo.vtouch
+            enabled=true exported=true directBootAware=false
+            permission=android.permission.BIND_INPUT_METHOD
+            flags=0x0
+            ApplicationInfo:
+              name=com.vivo.vtouch.VTouchApplication
+              packageName=com.vivo.vtouch
+              labelRes=0x7f120cd0 nonLocalizedLabel=null icon=0x7f0e0001 banner=0x0
+              className=com.vivo.vtouch.VTouchApplication
+              processName=com.vivo.vtouch
+              taskAffinity=com.vivo.vtouch
+              uid=1000 flags=0x30d83ec5 privateFlags=0xac100900 theme=0x0
+              requiresSmallestWidthDp=0 compatibleWidthLimitDp=0 largestWidthLimitDp=0
+              sourceDir=/data/app/~~ywKQW6VuUbvUAYjWIy3QFg==/com.vivo.vtouch-aPjfAZnoGDSw1L6dXVYstg==/base.apk
+              resourceDirs=[]
+              overlayPaths=[/data/resource-cache/com.android.systemui-neutral-RYY6.frro, /data/resource-cache/com.android.systemui-accent-T4TS.frro, /data/resource-cache/com.android.systemui-dynamic-cGM5.frro, /data/resource-cache/com.android.systemui-vivo-9LuA.frro]
+              seinfo=platform:privapp:targetSdkVersion=29:partition=system
+              seinfoUser=:complete
+              dataDir=/data/user/0/com.vivo.vtouch
+              deviceProtectedDataDir=/data/user_de/0/com.vivo.vtouch
+              credentialProtectedDataDir=/data/user/0/com.vivo.vtouch
+              sharedLibraryFiles=[/system_ext/framework/androidx.window.extensions.jar, /system/framework/org.apache.http.legacy.jar, /vendor/framework/androidx.camera.extensions.vivo.jar, libOpenCL.so, libvcap_npu_network.so]
+              enabled=true minSdkVersion=29 targetSdkVersion=36 versionCode=910000219 targetSandboxVersion=1
+              supportsRtl=true
+              fullBackupContent=true
+              crossProfile=false
+              networkSecurityConfigRes=0x7f150006
+              HiddenApiEnforcementPolicy=0
+              usesNonSdkApi=false
+              allowsPlaybackCapture=true
+              nativeHeapZeroInitialized=0
+              enableOnBackInvokedCallback=false
+              allowCrossUidActivitySwitchFromBelow=true
+              mPageSizeAppCompatFlags=0
+              createTimestamp=62103310
+        InputMethodSubtype array: count=2
+          InputMethodSubtype #0:
+            mSubtypeNameOverride= mLayoutLabelNonLocalized= mPkLanguageTag= mPkLayoutType= mSubtypeId=0 mSubtypeLocale=en_US mSubtypeLanguageTag= mSubtypeMode=keyboard mIsAuxiliary=false mOverridesImplicitlyEnabledSubtype=false mIsAsciiCapable=false mSubtypeHashCode=1802354156
+          InputMethodSubtype #1:
+            mSubtypeNameOverride= mLayoutLabelNonLocalized= mPkLanguageTag= mPkLayoutType= mSubtypeId=0 mSubtypeLocale=en_GB mSubtypeLanguageTag= mSubtypeMode=keyboard mIsAuxiliary=false mOverridesImplicitlyEnabledSubtype=false mIsAsciiCapable=false mSubtypeHashCode=1385846185
+      InputMethod #2:
+        mId=youqu.android.todesk/com.zuler.desktop.ime_module.PinyinIME mSettingsActivityName=null mLanguageSettingsActivityName=null mIsVrOnly=false mIsVirtualDeviceOnly=false mSupportsSwitchingToNextInputMethod=false mInlineSuggestionsEnabled=false mSupportsInlineSuggestionsWithTouchExploration=false mSuppressesSpellChecker=false mShowInInputMethodPicker=true mSupportsStylusHandwriting=false mSupportsConnectionlessStylusHandwriting=false mStylusHandwritingSettingsActivityAttr=null
+        mIsDefaultResId=0x0
+        Service:
+          priority=0 preferredOrder=0 match=0x108000 specificIndex=-1 isDefault=false
+          ServiceInfo:
+            name=com.zuler.desktop.ime_module.PinyinIME
+            packageName=youqu.android.todesk
+            labelRes=0x7f100b24 nonLocalizedLabel=null icon=0x0 banner=0x0
+            enabled=true exported=true directBootAware=false
+            permission=android.permission.BIND_INPUT_METHOD
+            flags=0x0
+            ApplicationInfo:
+              name=com.stub.StubApp
+              packageName=youqu.android.todesk
+              labelRes=0x7f100258 nonLocalizedLabel=null icon=0x7f0803b8 banner=0x0
+              className=com.stub.StubApp
+              processName=youqu.android.todesk
+              taskAffinity=youqu.android.todesk
+              uid=10316 flags=0x18d83e44 privateFlags=0x2c000500 theme=0x7f110015
+              requiresSmallestWidthDp=0 compatibleWidthLimitDp=0 largestWidthLimitDp=0
+              sourceDir=/data/app/~~plXaKUiKsOLxFpN1BnV_Fg==/youqu.android.todesk-Pit2EBK2wKsGZiuTqfzBKQ==/base.apk
+              resourceDirs=[]
+              overlayPaths=[/data/resource-cache/com.android.systemui-neutral-RYY6.frro, /data/resource-cache/com.android.systemui-accent-T4TS.frro, /data/resource-cache/com.android.systemui-dynamic-cGM5.frro, /data/resource-cache/com.android.systemui-vivo-9LuA.frro]
+              seinfo=default:targetSdkVersion=35
+              seinfoUser=:complete
+              dataDir=/data/user/0/youqu.android.todesk
+              deviceProtectedDataDir=/data/user_de/0/youqu.android.todesk
+              credentialProtectedDataDir=/data/user/0/youqu.android.todesk
+              sharedLibraryFiles=[/system/framework/org.apache.http.legacy.jar]
+              enabled=true minSdkVersion=21 targetSdkVersion=35 versionCode=4851 targetSandboxVersion=1
+              supportsRtl=true
+              fullBackupContent=true
+              crossProfile=false
+              networkSecurityConfigRes=0x7f130005
+              HiddenApiEnforcementPolicy=2
+              usesNonSdkApi=false
+              allowsPlaybackCapture=true
+              nativeHeapZeroInitialized=0
+              enableOnBackInvokedCallback=false
+              allowCrossUidActivitySwitchFromBelow=true
+              mPageSizeAppCompatFlags=0
+              createTimestamp=62103310
+        InputMethodSubtype array: count=0
+      InputMethod #3:
+        mId=com.iflytek.inputmethod/.FlyIME mSettingsActivityName=com.iflytek.inputmethod.LauncherSettingsActivity mLanguageSettingsActivityName=null mIsVrOnly=false mIsVirtualDeviceOnly=false mSupportsSwitchingToNextInputMethod=false mInlineSuggestionsEnabled=false mSupportsInlineSuggestionsWithTouchExploration=false mSuppressesSpellChecker=false mShowInInputMethodPicker=true mSupportsStylusHandwriting=false mSupportsConnectionlessStylusHandwriting=false mStylusHandwritingSettingsActivityAttr=null
+        mIsDefaultResId=0x7f0c0003
+        Service:
+          priority=100 preferredOrder=0 match=0x108000 specificIndex=-1 isDefault=true
+          ServiceInfo:
+            name=com.iflytek.inputmethod.FlyIME
+            packageName=com.iflytek.inputmethod
+            labelRes=0x0 nonLocalizedLabel=null icon=0x7f020000 banner=0x0
+            enabled=true exported=true directBootAware=false
+            permission=android.permission.BIND_INPUT_METHOD
+            flags=0x0
+            ApplicationInfo:
+              name=com.iflytek.inputmethod.FlyApp
+              packageName=com.iflytek.inputmethod
+              labelRes=0x7f080000 nonLocalizedLabel=null icon=0x7f020000 banner=0x0
+              className=com.iflytek.inputmethod.FlyApp
+              processName=com.iflytek.inputmethod
+              taskAffinity=com.iflytek.inputmethod
+              uid=10351 flags=0x38d83e44 privateFlags=0xac000500 theme=0x0
+              requiresSmallestWidthDp=0 compatibleWidthLimitDp=0 largestWidthLimitDp=0
+              sourceDir=/data/app/~~0hnNVx2Fk-tE0A5tRqPsRw==/com.iflytek.inputmethod-OTcKd3KjiLgDx-XqMMXKug==/base.apk
+              resourceDirs=[]
+              overlayPaths=[/data/resource-cache/com.android.systemui-neutral-RYY6.frro, /data/resource-cache/com.android.systemui-accent-T4TS.frro, /data/resource-cache/com.android.systemui-dynamic-cGM5.frro, /data/resource-cache/com.android.systemui-vivo-9LuA.frro]
+              seinfo=default:targetSdkVersion=30
+              seinfoUser=:complete
+              dataDir=/data/user/0/com.iflytek.inputmethod
+              deviceProtectedDataDir=/data/user_de/0/com.iflytek.inputmethod
+              credentialProtectedDataDir=/data/user/0/com.iflytek.inputmethod
+              sharedLibraryFiles=[/system/framework/org.apache.http.legacy.jar]
+              enabled=true minSdkVersion=21 targetSdkVersion=30 versionCode=15715 targetSandboxVersion=1
+              supportsRtl=true
+              fullBackupContent=true
+              crossProfile=false
+              HiddenApiEnforcementPolicy=2
+              usesNonSdkApi=false
+              allowsPlaybackCapture=true
+              nativeHeapZeroInitialized=0
+              enableOnBackInvokedCallback=false
+              allowCrossUidActivitySwitchFromBelow=true
+              mPageSizeAppCompatFlags=0
+              createTimestamp=62103310
+        InputMethodSubtype array: count=0
+      InputMethod #4:
+        mId=com.baidu.input_vivo/.ImeVivoService mSettingsActivityName=com.baidu.input.ImeMainConfigActivity mLanguageSettingsActivityName=null mIsVrOnly=false mIsVirtualDeviceOnly=false mSupportsSwitchingToNextInputMethod=false mInlineSuggestionsEnabled=false mSupportsInlineSuggestionsWithTouchExploration=false mSuppressesSpellChecker=false mShowInInputMethodPicker=true mSupportsStylusHandwriting=false mSupportsConnectionlessStylusHandwriting=false mStylusHandwritingSettingsActivityAttr=null
+        mIsDefaultResId=0x7f050014
+        Service:
+          priority=100 preferredOrder=0 match=0x108000 specificIndex=-1 isDefault=true
+          ServiceInfo:
+            name=com.baidu.input_vivo.ImeVivoService
+            packageName=com.baidu.input_vivo
+            labelRes=0x7f1200cb nonLocalizedLabel=null icon=0x0 banner=0x0
+            enabled=true exported=true directBootAware=true
+            permission=android.permission.BIND_INPUT_METHOD
+            flags=0x0
+            ApplicationInfo:
+              name=com.baidu.input.ImeApplication
+              packageName=com.baidu.input_vivo
+              labelRes=0x7f1200cb nonLocalizedLabel=null icon=0x7f08085e banner=0x0
+              className=com.baidu.input.ImeApplication
+              processName=com.baidu.input_vivo
+              taskAffinity=com.baidu.input_vivo
+              uid=10050 flags=0x28c83e45 privateFlags=0xac000958 theme=0x7f130017
+              requiresSmallestWidthDp=0 compatibleWidthLimitDp=0 largestWidthLimitDp=0
+              sourceDir=/system/priv-app/Baidu/Baidu.apk
+              resourceDirs=[]
+              overlayPaths=[/data/resource-cache/com.android.systemui-neutral-RYY6.frro, /data/resource-cache/com.android.systemui-accent-T4TS.frro, /data/resource-cache/com.android.systemui-dynamic-cGM5.frro, /data/resource-cache/com.android.systemui-vivo-9LuA.frro]
+              seinfo=default:privapp:targetSdkVersion=33:partition=system
+              seinfoUser=:complete
+              dataDir=/data/user/0/com.baidu.input_vivo
+              deviceProtectedDataDir=/data/user_de/0/com.baidu.input_vivo
+              credentialProtectedDataDir=/data/user/0/com.baidu.input_vivo
+              sharedLibraryFiles=[/system/framework/org.apache.http.legacy.jar, /system_ext/framework/androidx.window.extensions.jar, /system_ext/framework/androidx.window.sidecar.jar]
+              enabled=true minSdkVersion=24 targetSdkVersion=33 versionCode=8677 targetSandboxVersion=1
+              supportsRtl=true
+              fullBackupContent=true
+              crossProfile=false
+              HiddenApiEnforcementPolicy=0
+              usesNonSdkApi=false
+              allowsPlaybackCapture=true
+              nativeHeapZeroInitialized=0
+              enableOnBackInvokedCallback=false
+              allowCrossUidActivitySwitchFromBelow=true
+              mPageSizeAppCompatFlags=0
+              createTimestamp=62103310
+        InputMethodSubtype array: count=4
+          InputMethodSubtype #0:
+            mSubtypeNameOverride= mLayoutLabelNonLocalized= mPkLanguageTag= mPkLayoutType= mSubtypeId=201 mSubtypeLocale=zh_CN mSubtypeLanguageTag= mSubtypeMode=keyboard mIsAuxiliary=false mOverridesImplicitlyEnabledSubtype=true mIsAsciiCapable=false mSubtypeHashCode=201
+          InputMethodSubtype #1:
+            mSubtypeNameOverride= mLayoutLabelNonLocalized= mPkLanguageTag= mPkLayoutType= mSubtypeId=201 mSubtypeLocale=en_US mSubtypeLanguageTag= mSubtypeMode=keyboard mIsAuxiliary=false mOverridesImplicitlyEnabledSubtype=true mIsAsciiCapable=false mSubtypeHashCode=201
+          InputMethodSubtype #2:
+            mSubtypeNameOverride= mLayoutLabelNonLocalized= mPkLanguageTag= mPkLayoutType= mSubtypeId=201 mSubtypeLocale=zh_TW mSubtypeLanguageTag= mSubtypeMode=keyboard mIsAuxiliary=false mOverridesImplicitlyEnabledSubtype=true mIsAsciiCapable=false mSubtypeHashCode=201
+          InputMethodSubtype #3:
+            mSubtypeNameOverride= mLayoutLabelNonLocalized= mPkLanguageTag= mPkLayoutType= mSubtypeId=201 mSubtypeLocale=zh_HK mSubtypeLanguageTag= mSubtypeMode=keyboard mIsAuxiliary=false mOverridesImplicitlyEnabledSubtype=true mIsAsciiCapable=false mSubtypeHashCode=201
+      InputMethod #5:
+        mId=com.vivo.ai.ime.nex/com.vivo.ai.ime.main.IMEService mSettingsActivityName=com.vivo.ai.ime.MainActivity mLanguageSettingsActivityName=null mIsVrOnly=false mIsVirtualDeviceOnly=false mSupportsSwitchingToNextInputMethod=false mInlineSuggestionsEnabled=false mSupportsInlineSuggestionsWithTouchExploration=false mSuppressesSpellChecker=false mShowInInputMethodPicker=true mSupportsStylusHandwriting=true mSupportsConnectionlessStylusHandwriting=false mStylusHandwritingSettingsActivityAttr=null
+        mIsDefaultResId=0x7f050003
+        Service:
+          priority=0 preferredOrder=0 match=0x108000 specificIndex=-1 isDefault=false
+          ServiceInfo:
+            name=com.vivo.ai.ime.main.IMEService
+            packageName=com.vivo.ai.ime.nex
+            labelRes=0x7f100076 nonLocalizedLabel=null icon=0x0 banner=0x0
+            enabled=true exported=true directBootAware=true
+            permission=android.permission.BIND_INPUT_METHOD
+            flags=0x0
+            ApplicationInfo:
+              name=com.vivo.ai.ime.IMEApp
+              packageName=com.vivo.ai.ime.nex
+              labelRes=0x7f100076 nonLocalizedLabel=null icon=0x7f0803fc banner=0x0
+              className=com.vivo.ai.ime.IMEApp
+              processName=com.vivo.ai.ime.nex
+              taskAffinity=com.vivo.ai.ime.nex
+              uid=10066 flags=0x30883ec5 privateFlags=0x8c101108 theme=0x7f110016
+              requiresSmallestWidthDp=0 compatibleWidthLimitDp=0 largestWidthLimitDp=0
+              sourceDir=/data/app/~~X7TaA20-_E8QoUMXJggTNg==/com.vivo.ai.ime.nex-89X3K3D2Tm8RrZdHVxp_CA==/base.apk
+              resourceDirs=[]
+              overlayPaths=[/data/resource-cache/com.android.systemui-neutral-RYY6.frro, /data/resource-cache/com.android.systemui-accent-T4TS.frro, /data/resource-cache/com.android.systemui-dynamic-cGM5.frro, /data/resource-cache/com.android.systemui-vivo-9LuA.frro]
+              seinfo=platform:privapp:targetSdkVersion=35:partition=system
+              seinfoUser=:complete
+              dataDir=/data/user/0/com.vivo.ai.ime.nex
+              deviceProtectedDataDir=/data/user_de/0/com.vivo.ai.ime.nex
+              credentialProtectedDataDir=/data/user/0/com.vivo.ai.ime.nex
+              sharedLibraryFiles=[/system_ext/framework/androidx.window.extensions.jar, /system_ext/framework/androidx.window.sidecar.jar]
+              enabled=true minSdkVersion=29 targetSdkVersion=35 versionCode=37727 targetSandboxVersion=1
+              supportsRtl=false
+              fullBackupContent=true
+              crossProfile=false
+              networkSecurityConfigRes=0x7f130047
+              HiddenApiEnforcementPolicy=0
+              usesNonSdkApi=false
+              allowsPlaybackCapture=true
+              nativeHeapZeroInitialized=0
+              enableOnBackInvokedCallback=false
+              allowCrossUidActivitySwitchFromBelow=true
+              mPageSizeAppCompatFlags=0
+              createTimestamp=62103310
+        InputMethodSubtype array: count=4
+          InputMethodSubtype #0:
+            mSubtypeNameOverride= mLayoutLabelNonLocalized= mPkLanguageTag= mPkLayoutType= mSubtypeId=10086 mSubtypeLocale=en_US mSubtypeLanguageTag= mSubtypeMode=keyboard mIsAuxiliary=false mOverridesImplicitlyEnabledSubtype=true mIsAsciiCapable=false mSubtypeHashCode=10086
+          InputMethodSubtype #1:
+            mSubtypeNameOverride= mLayoutLabelNonLocalized= mPkLanguageTag= mPkLayoutType= mSubtypeId=10086 mSubtypeLocale=zh_CN mSubtypeLanguageTag= mSubtypeMode=keyboard mIsAuxiliary=false mOverridesImplicitlyEnabledSubtype=true mIsAsciiCapable=false mSubtypeHashCode=10086
+          InputMethodSubtype #2:
+            mSubtypeNameOverride= mLayoutLabelNonLocalized= mPkLanguageTag= mPkLayoutType= mSubtypeId=10086 mSubtypeLocale=zh_TW mSubtypeLanguageTag= mSubtypeMode=keyboard mIsAuxiliary=false mOverridesImplicitlyEnabledSubtype=true mIsAsciiCapable=false mSubtypeHashCode=10086
+          InputMethodSubtype #3:
+            mSubtypeNameOverride= mLayoutLabelNonLocalized= mPkLanguageTag= mPkLayoutType= mSubtypeId=10086 mSubtypeLocale=zh_HK mSubtypeLanguageTag= mSubtypeMode=keyboard mIsAuxiliary=false mOverridesImplicitlyEnabledSubtype=true mIsAsciiCapable=false mSubtypeHashCode=10086
+
+Input method client state for android.view.inputmethod.InputMethodManager@356919e:
+  mFallbackInputConnection=RemoteInputConnectionImpl{connection=android.view.inputmethod.BaseInputConnection@a6e547f mDeactivateRequested=false mServedView=null}
+  mActive=true mRestartOnNextWindowFocus=false mBindSequence=306 mCurImeId=com.tencent.wetype/.plugin.hld.WxHldService
+  mFullscreenMode=false
+  mCurMethod=com.android.internal.inputmethod.IInputMethodSession$Stub$Proxy@7f2dc4c
+  mCurRootView=android.view.ViewRootImpl@5a6229c
+  mServedView=com.getcapacitor.CapacitorWebView{c61734e VFEDHVC.. .F...... 0,0-1080,2376 #7f0800c2 app:id/webview aid=1073741824}
+  mNextServedView=com.getcapacitor.CapacitorWebView{c61734e VFEDHVC.. .F...... 0,0-1080,2376 #7f0800c2 app:id/webview aid=1073741824}
+  mServedConnecting=false
+  mCurrentEditorInfo:
+    inputType=0xa00a1 imeOptions=0x12000004 privateImeOptions=null
+    actionLabel=null actionId=0
+    initialSelStart=0 initialSelEnd=0 initialToolType=1 initialCapsMode=0x0
+    hintText=null label=null
+    packageName=com.wterm.mobile autofillId=1073741824 fieldId=2131230914 fieldName=null
+    hintLocales=null
+    supportedHandwritingGestureTypes=SELECT|SELECT_RANGE|INSERT|DELETE|DELETE_RANGE|REMOVE_SPACE|JOIN_OR_SPLIT
+    supportedHandwritingGesturePreviewTypes=SELECT|SELECT_RANGE|DELETE|DELETE_RANGE
+    isStylusHandwritingEnabled=false
+    writingToolsEnabled=true
+    contentMimeTypes=null
+  mServedInputConnection=RemoteInputConnectionImpl{connection=WV.iu2@4f2495 mDeactivateRequested=false mServedView=com.getcapacitor.CapacitorWebView{c61734e VFEDHVC.. .F...... 0,0-1080,2376 #7f0800c2 app:id/webview aid=1073741824}}
+  mServedInputConnectionHandler=Handler (android.os.Handler) {f1629aa}
+  mLastPendingStartSeqId=-1
+  mCompletions=null
+  mCursorRect=Rect(0, 0 - 0, 0)
+  mCursorSelStart=0 mCursorSelEnd=0 mCursorCandStart=-1 mCursorCandEnd=-1
+
+Input method service state for com.tencent.wetype.plugin.hld.WxHldService@9db99b:
+  mViewsCreated=true
+  mDecorViewVisible=true mDecorViewWasVisible=true mWindowVisible=true mInShowWindow=false
+  Configuration={1.0 ?mcc0mnc [zh_CN] ldltr sw360dp w360dp h792dp 480dpi nrml long hdr widecg port finger -keyb/v/h -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2376) mAppBounds=Rect(0, 0 - 1080, 2376) mMaxBounds=Rect(0, 0 - 1080, 2376) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0 isEmbedding:false} as.4 s.135 fontWeightAdjustment=0 themeId=2 themeParameter=0 nightModeLevel = -1 typefaceChanged=0.0 spacesystem eaMode=1}
+  mToken=android.os.BinderProxy@d2999a4
+  mInputBinding=InputBinding{android.os.BinderProxy@637b351 / uid 10265 / pid 20251}
+  mInputConnection=RemoteInputConnection{idHash=#37b6}
+  mStartedInputConnection=RemoteInputConnection{idHash=#e1e664d}
+  mInputStarted=true mInputViewStarted=true mCandidatesViewStarted=false
+  mInputEditorInfo:
+    inputType=0xa00a1 imeOptions=0x12000004 privateImeOptions=null
+    actionLabel=null actionId=0
+    initialSelStart=0 initialSelEnd=0 initialToolType=1 initialCapsMode=0x0
+    hintText=null label=null
+    packageName=com.wterm.mobile autofillId=1073741824 fieldId=2131230914 fieldName=null
+    hintLocales=null
+    supportedHandwritingGestureTypes=SELECT|SELECT_RANGE|INSERT|DELETE|DELETE_RANGE|REMOVE_SPACE|JOIN_OR_SPLIT
+    supportedHandwritingGesturePreviewTypes=SELECT|SELECT_RANGE|DELETE|DELETE_RANGE
+    isStylusHandwritingEnabled=false
+    writingToolsEnabled=true
+    contentMimeTypes=null
+  mShowInputRequested=true mLastShowInputRequested=true mShowInputFlags=0x1
+  mCandidatesVisibility=4 mFullscreenApplied=true mIsFullscreen=false mExtractViewHidden=false
+  mExtractedText: null
+  mExtractedToken=0
+  mIsInputViewShown=true mStatusIcon=0
+  Last computed insets:
+    contentTopInsets=2252 visibleTopInsets=2252 touchableInsets=3 touchableRegion=SkRegion()
+  mSettingsObserver=SettingsObserver{mShowImeWithHardKeyboard=2}
+  mNavigationBarController={mImeDrawsImeNavBar=false mNavigationBarFrame=null mShouldShowImeSwitcherWhenImeIsShown=false mCustomImeSwitcherButtonRequestedVisible=false mAppearance=0x0 mDarkIntensity=0.0 mDrawLegacyNavigationBarBackground=false}
+  mCustomImeSwitcherButtonRequestedVisible=false

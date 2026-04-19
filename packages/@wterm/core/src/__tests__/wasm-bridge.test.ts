@@ -40,6 +40,7 @@ describe("WasmBridge", () => {
       bridge.writeString("Hi");
       expect(bridge.getCell(0, 0).char).toBe(72); // 'H'
       expect(bridge.getCell(0, 1).char).toBe(105); // 'i'
+      expect(bridge.getCell(0, 0).width).toBe(1);
     });
 
     it("writes to correct position after cursor movement", () => {
@@ -72,6 +73,15 @@ describe("WasmBridge", () => {
       const cursor = bridge.getCursor();
       expect(cursor.col).toBe(5);
       expect(cursor.row).toBe(0);
+    });
+
+    it("advances cursor by two cells for wide unicode chars", () => {
+      bridge.writeString("你");
+      const cursor = bridge.getCursor();
+      expect(cursor.col).toBe(2);
+      expect(bridge.getCell(0, 0).char).toBe("你".codePointAt(0));
+      expect(bridge.getCell(0, 0).width).toBe(2);
+      expect(bridge.getCell(0, 1).width).toBe(0);
     });
 
     it("moves to next row after newline", () => {
@@ -191,6 +201,7 @@ describe("WasmBridge", () => {
       if (count > 0) {
         const cell = bridge.getScrollbackCell(0, 0);
         expect(cell.char).toBe(65); // 'A'
+        expect(cell.width).toBe(1);
       }
     });
 

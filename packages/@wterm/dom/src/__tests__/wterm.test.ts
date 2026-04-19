@@ -9,12 +9,12 @@ function createMockBridge(): WasmBridge {
     resize: vi.fn(),
     getRows: vi.fn(() => 24),
     getCols: vi.fn(() => 80),
-    getCell: vi.fn(() => ({ char: 0, fg: 256, bg: 256, flags: 0 })),
+    getCell: vi.fn(() => ({ char: 0, fg: 256, bg: 256, flags: 0, width: 1 })),
     isDirtyRow: vi.fn(() => true),
     clearDirty: vi.fn(),
     getCursor: vi.fn(() => ({ row: 0, col: 0, visible: true })),
     getScrollbackCount: vi.fn(() => 0),
-    getScrollbackCell: vi.fn(() => ({ char: 0, fg: 256, bg: 256, flags: 0 })),
+    getScrollbackCell: vi.fn(() => ({ char: 0, fg: 256, bg: 256, flags: 0, width: 1 })),
     getScrollbackLineLen: vi.fn(() => 0),
     getTitle: vi.fn(() => null),
     getResponse: vi.fn(() => null),
@@ -317,6 +317,28 @@ describe("WTerm", () => {
       await term.init();
 
       expect(element.classList.contains("has-scrollback")).toBe(false);
+    });
+
+    it("preserves viewport anchor when scrollback grows above the current scroll position", async () => {
+      let scrollHeightValue = 100;
+      Object.defineProperty(element, "scrollHeight", {
+        configurable: true,
+        get: () => scrollHeightValue,
+      });
+
+      const term = new WTerm(element, { autoResize: false });
+      await term.init();
+
+      element.scrollTop = 40;
+      scrollHeightValue = 100;
+      vi.mocked(mockBridge.clearDirty).mockImplementation(() => {
+        scrollHeightValue = 140;
+      });
+
+      (term as unknown as { _shouldScrollToBottom: boolean })._shouldScrollToBottom = false;
+      (term as unknown as { _doRender: () => void })._doRender();
+
+      expect(element.scrollTop).toBe(80);
     });
   });
 

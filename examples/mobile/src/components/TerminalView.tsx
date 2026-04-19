@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import '@wterm/react/css';
 import type { TerminalCell, TerminalSnapshot } from '../lib/types';
 
@@ -6,6 +6,12 @@ interface TerminalViewProps {
   sessionId: string | null;
   initialOutputHistory?: string;
   initialBufferLines?: string[];
+  bufferUpdateKind?: 'replace' | 'append' | 'prepend';
+  bufferRevision?: number;
+  scrollRequest?: {
+    direction: 'up' | 'down';
+    nonce: number;
+  };
   snapshot?: TerminalSnapshot;
   active?: boolean;
   allowDomFocus?: boolean;
@@ -33,6 +39,44 @@ const APP_CURSOR_KEYS = {
   ArrowRight: '\x1bOC',
   ArrowLeft: '\x1bOD',
 } as const;
+const DEFAULT_COLOR = 256;
+const FLAG_BOLD = 0x01;
+const FLAG_DIM = 0x02;
+const FLAG_ITALIC = 0x04;
+const FLAG_UNDERLINE = 0x08;
+const FLAG_REVERSE = 0x20;
+const FLAG_INVISIBLE = 0x40;
+const FLAG_STRIKETHROUGH = 0x80;
+
+function colorToCSS(index: number): string | null {
+  if (index === DEFAULT_COLOR) return null;
+  if (index < 16) return `var(--term-color-${index})`;
+  if (index < 232) {
+    const n = index - 16;
+    const r = Math.floor(n / 36) * 51;
+    const g = (Math.floor(n / 6) % 6) * 51;
+    const b = (n % 6) * 51;
+    return `rgb(${r},${g},${b})`;
+  }
+  const level = (index - 232) * 10 + 8;
+  return `rgb(${level},${level},${level})`;
+}
+
+function resolveColors(cell: TerminalCell) {
+  let fg = cell.fg;
+  let bg = cell.bg;
+
+  if (cell.flags & FLAG_REVERSE) {
+    [fg, bg] = [bg, fg];
+    if (fg === DEFAULT_COLOR) fg = 0;
+    if (bg === DEFAULT_COLOR) bg = 7;
+  }
+
+  return {
+    fg: colorToCSS(fg) || 'var(--term-fg)',
+    bg: colorToCSS(bg) || 'transparent',
+  };
+}
 
 function buildFallbackViewport(lines: string[]) {
   return lines.map((line) =>
@@ -47,6 +91,7 @@ function buildFallbackViewport(lines: string[]) {
 }
 
 function cellStyle(cell: TerminalCell, rowHeight: string) {
+  const colors = resolveColors(cell);
   const style: Record<string, string> = {
     display: 'inline-block',
     height: rowHeight,
@@ -61,31 +106,32 @@ function cellStyle(cell: TerminalCell, rowHeight: string) {
     return style;
   }
 
-  if (cell.fg !== 256) {
-    style.color = `var(--term-color-${Math.min(cell.fg, 15)}, var(--term-fg))`;
-  }
-  if (cell.bg !== 256) {
-    style.background = `var(--term-color-${Math.min(cell.bg, 15)}, transparent)`;
-  }
-  if (cell.flags & 0x01) {
+  style.color = colors.fg;
+  style.background = colors.bg;
+
+  if (cell.flags & FLAG_BOLD) {
     style.fontWeight = '700';
   }
-  if (cell.flags & 0x02) {
-    style.opacity = '0.6';
+  if (cell.flags & FLAG_DIM) {
+    style.opacity = '0.5';
   }
-  if (cell.flags & 0x04) {
+  if (cell.flags & FLAG_ITALIC) {
     style.fontStyle = 'italic';
   }
 
   const decorations: string[] = [];
-  if (cell.flags & 0x08) {
+  if (cell.flags & FLAG_UNDERLINE) {
     decorations.push('underline');
   }
-  if (cell.flags & 0x80) {
+  if (cell.flags & FLAG_STRIKETHROUGH) {
     decorations.push('line-through');
   }
   if (decorations.length > 0) {
     style.textDecoration = decorations.join(' ');
+  }
+
+  if (cell.flags & FLAG_INVISIBLE) {
+    style.visibility = 'hidden';
   }
 
   return style;
@@ -95,6 +141,9 @@ export function TerminalView({
   sessionId,
   initialOutputHistory = '',
   initialBufferLines,
+  bufferUpdateKind = 'replace',
+  bufferRevision = 0,
+  scrollRequest,
   snapshot,
   active = false,
   allowDomFocus = true,
@@ -109,7 +158,23 @@ export function TerminalView({
 }: TerminalViewProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLTextAreaElement | null>(null);
+  const lastViewportRef = useRef<{ cols: number; rows: number } | null>(null);
+  const followOutputRef = useRef(true);
+  const scrollMetricsRef = useRef<{
+    scrollHeight: number;
+    scrollTop: number;
+    clientHeight: number;
+    bufferRevision: number;
+  } | null>(null);
   const [resolvedRowHeight, setResolvedRowHeight] = useState(rowHeight);
+  const [debugMetrics, setDebugMetrics] = useState({
+    bufferLines: 0,
+    scrollHeight: 0,
+    clientHeight: 0,
+    scrollTop: 0,
+    maxScrollTop: 0,
+    followOutput: true,
+  });
 
   const fallbackLines = useMemo(() => {
     if (initialBufferLines?.length) {
@@ -119,9 +184,94 @@ export function TerminalView({
   }, [initialBufferLines, initialOutputHistory]);
 
   const viewportRows = snapshot?.viewport?.length ? snapshot.viewport : buildFallbackViewport(fallbackLines.slice(-DEFAULT_ROWS));
-  const scrollbackLines = snapshot?.scrollbackLines ?? fallbackLines.slice(0, Math.max(0, fallbackLines.length - viewportRows.length));
+  const scrollbackLines = fallbackLines.slice(0, Math.max(0, fallbackLines.length - viewportRows.length));
   const cursor = snapshot?.cursor;
   const cursorKeysApp = snapshot?.cursorKeysApp ?? false;
+
+  const syncDebugMetrics = useCallback(() => {
+    const host = containerRef.current;
+    if (!host) {
+      return;
+    }
+    const maxScrollTop = Math.max(0, host.scrollHeight - host.clientHeight);
+    setDebugMetrics({
+      bufferLines: fallbackLines.length,
+      scrollHeight: Math.round(host.scrollHeight),
+      clientHeight: Math.round(host.clientHeight),
+      scrollTop: Math.round(host.scrollTop),
+      maxScrollTop: Math.round(maxScrollTop),
+      followOutput: followOutputRef.current,
+    });
+  }, [fallbackLines.length]);
+
+  useLayoutEffect(() => {
+    const host = containerRef.current;
+    if (!host) {
+      return;
+    }
+
+    const previous = scrollMetricsRef.current;
+    const scrollToBottom = () => {
+      host.scrollTop = Math.max(0, host.scrollHeight - host.clientHeight);
+    };
+
+    if (!previous) {
+      scrollToBottom();
+      followOutputRef.current = true;
+      scrollMetricsRef.current = {
+        scrollHeight: host.scrollHeight,
+        scrollTop: host.scrollTop,
+        clientHeight: host.clientHeight,
+        bufferRevision,
+      };
+      syncDebugMetrics();
+      return;
+    }
+
+    if (previous.bufferRevision !== bufferRevision) {
+      const shouldFollowOutput = followOutputRef.current;
+      const heightDelta = host.scrollHeight - previous.scrollHeight;
+
+      if (bufferUpdateKind === 'prepend' && !shouldFollowOutput) {
+        host.scrollTop = Math.max(0, previous.scrollTop + heightDelta);
+      } else if (bufferUpdateKind === 'append' && !shouldFollowOutput) {
+        host.scrollTop = previous.scrollTop;
+      } else {
+        scrollToBottom();
+        followOutputRef.current = true;
+      }
+    }
+
+    scrollMetricsRef.current = {
+      scrollHeight: host.scrollHeight,
+      scrollTop: host.scrollTop,
+      clientHeight: host.clientHeight,
+      bufferRevision,
+    };
+    syncDebugMetrics();
+  }, [bufferRevision, bufferUpdateKind, scrollbackLines.length, syncDebugMetrics, viewportRows.length]);
+
+  useEffect(() => {
+    const host = containerRef.current;
+    if (!host || !scrollRequest?.nonce) {
+      return;
+    }
+
+    const step = Math.max(48, Math.floor(host.clientHeight * 0.7));
+    const delta = scrollRequest.direction === 'up' ? -step : step;
+    const maxScrollTop = Math.max(0, host.scrollHeight - host.clientHeight);
+    host.scrollTop = Math.max(0, Math.min(maxScrollTop, host.scrollTop + delta));
+
+    const distanceFromBottom = host.scrollHeight - host.clientHeight - host.scrollTop;
+    followOutputRef.current = distanceFromBottom <= 12;
+    scrollMetricsRef.current = {
+      scrollHeight: host.scrollHeight,
+      scrollTop: host.scrollTop,
+      clientHeight: host.clientHeight,
+      bufferRevision,
+    };
+    syncDebugMetrics();
+  }, [bufferRevision, scrollRequest, syncDebugMetrics]);
 
   const focusTerminal = useCallback(() => {
     const input = inputRef.current;
@@ -160,7 +310,11 @@ export function TerminalView({
 
     const colsFromViewport = Math.max(1, Math.floor(host.clientWidth / rect.width));
     const rowsFromViewport = Math.max(1, Math.floor(host.clientHeight / measuredRowHeight));
-    onResize?.(colsFromViewport, rowsFromViewport);
+    const previousViewport = lastViewportRef.current;
+    if (!previousViewport || previousViewport.cols !== colsFromViewport || previousViewport.rows !== rowsFromViewport) {
+      lastViewportRef.current = { cols: colsFromViewport, rows: rowsFromViewport };
+      onResize?.(colsFromViewport, rowsFromViewport);
+    }
   }, [fontSize, onResize, rowHeight]);
 
   useEffect(() => {
@@ -291,9 +445,13 @@ export function TerminalView({
   }, [cursorKeysApp, focusTerminal, onInput]);
 
   useEffect(() => {
+    lastViewportRef.current = null;
+  }, [sessionId, resumeNonce, fontSize]);
+
+  useEffect(() => {
     const frame = window.requestAnimationFrame(syncTerminalMetrics);
     return () => window.cancelAnimationFrame(frame);
-  }, [fontSize, resumeNonce, sessionId, syncTerminalMetrics, snapshot]);
+  }, [fontSize, resumeNonce, sessionId, syncTerminalMetrics]);
 
   useEffect(() => {
     const host = containerRef.current;
@@ -326,11 +484,28 @@ export function TerminalView({
     <div
       ref={containerRef}
       className="wterm"
+      onScroll={() => {
+        const host = containerRef.current;
+        if (!host) {
+          return;
+        }
+        const distanceFromBottom = host.scrollHeight - host.clientHeight - host.scrollTop;
+        followOutputRef.current = distanceFromBottom <= 12;
+        if (scrollMetricsRef.current) {
+          scrollMetricsRef.current = {
+            ...scrollMetricsRef.current,
+            scrollTop: host.scrollTop,
+            scrollHeight: host.scrollHeight,
+            clientHeight: host.clientHeight,
+          };
+        }
+        syncDebugMetrics();
+      }}
       style={{
         width: '100%',
         height: '100%',
         backgroundColor: '#000',
-        overflowY: 'auto',
+        overflowY: 'scroll',
         overflowX: 'hidden',
         WebkitOverflowScrolling: 'touch',
         touchAction: 'pan-y pinch-zoom',
@@ -355,11 +530,17 @@ export function TerminalView({
               ? row.map((cell, cellIndex) => {
                   const isCursor = Boolean(snapshot && cursor?.visible && cursor.row === rowIndex && cursor.col === cellIndex);
                   const content = cell.width === 0 ? '' : cell.char >= 32 ? String.fromCodePoint(cell.char) : ' ';
+                  const style = cellStyle(cell, resolvedRowHeight || rowHeight);
+                  if (isCursor) {
+                    style.outline = '1px solid var(--term-cursor)';
+                    style.outlineOffset = '-1px';
+                    style.boxShadow = 'inset 0 0 0 1px var(--term-cursor)';
+                  }
                   return (
                     <span
                       key={`cell-${rowIndex}-${cellIndex}`}
                       className={isCursor ? 'term-cell term-cursor' : cell.width === 0 ? 'term-cell term-cell-continuation' : 'term-cell'}
-                      style={cellStyle(cell, resolvedRowHeight || rowHeight)}
+                      style={style}
                     >
                       {content}
                     </span>
@@ -368,6 +549,25 @@ export function TerminalView({
               : ' '}
           </div>
         ))}
+      </div>
+      <div
+        style={{
+          position: 'absolute',
+          top: '8px',
+          right: '8px',
+          zIndex: 5,
+          padding: '6px 8px',
+          borderRadius: '8px',
+          background: 'rgba(0,0,0,0.72)',
+          color: '#8df0a1',
+          fontSize: '10px',
+          lineHeight: '1.35',
+          pointerEvents: 'none',
+          whiteSpace: 'pre-wrap',
+          textAlign: 'right',
+        }}
+      >
+        {`lines:${debugMetrics.bufferLines}\nscroll:${debugMetrics.scrollTop}/${debugMetrics.maxScrollTop}\nheight:${debugMetrics.clientHeight}/${debugMetrics.scrollHeight}\nfollow:${debugMetrics.followOutput ? '1' : '0'}`}
       </div>
       <textarea
         ref={inputRef}

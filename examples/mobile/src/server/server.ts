@@ -1,8 +1,8 @@
 /**
  * wterm-mobile WebSocket 服务端
  *
- * 当前职责：WebSocket -> 本地 tmux bridge
- * 手机/浏览器只连 bridge，本地 tmux session 继续在 Mac 上运行。
+ * 目标：tmux/daemon 作为 authoritative terminal truth，移动端只接收低带宽镜像。
+ * 连接时先发“最后一屏 + 少量尾部历史”，随后后台渐进补更早历史；运行时仅发 viewport 增量和 scrollback 增量。
  */
 
 import { WebSocketServer, WebSocket, RawData } from 'ws';
@@ -10,15 +10,21 @@ import * as pty from 'node-pty';
 import { v4 as uuidv4 } from 'uuid';
 import { WasmBridge } from '@wterm/core';
 import { spawnSync } from 'child_process';
-import { mkdirSync, existsSync } from 'fs';
 import { join } from 'path';
 import { homedir } from 'os';
-import type { TerminalCell, TerminalSnapshot } from '../lib/types';
+import type {
+  TerminalCell,
+  TerminalScrollbackUpdate,
+  TerminalSnapshot,
+  TerminalViewportRowPatch,
+  TerminalViewportUpdate,
+} from '../lib/types';
 import {
   buildDaemonSessionName,
   DEFAULT_BRIDGE_PORT,
   DEFAULT_DAEMON_HOST,
   DEFAULT_DAEMON_SESSION_NAME,
+  DEFAULT_TERMINAL_CACHE_LINES,
 } from '../lib/mobile-config';
 
 interface TmuxConnectPayload {
@@ -40,6 +46,11 @@ interface Session {
   cols: number;
   rows: number;
   lastScrollbackCount: number;
+  missingPrefixCount: number;
+  capturedScrollbackLines: string[];
+  lastOutputAt: number;
+  flushTimer: ReturnType<typeof setTimeout> | null;
+  backfillTimer: ReturnType<typeof setTimeout> | null;
 }
 
 type ClientMessage =
@@ -56,8 +67,9 @@ type ClientMessage =
 type ServerMessage =
   | { type: 'connected'; payload: { sessionId: string } }
   | { type: 'sessions'; payload: { sessions: string[] } }
-  | { type: 'data'; payload: string }
   | { type: 'snapshot'; payload: TerminalSnapshot }
+  | { type: 'viewport-update'; payload: TerminalViewportUpdate }
+  | { type: 'scrollback-update'; payload: TerminalScrollbackUpdate }
   | { type: 'error'; payload: { message: string; code?: string } }
   | { type: 'title'; payload: string }
   | { type: 'closed'; payload: { reason: string } }
@@ -71,14 +83,12 @@ const DAEMON_SESSION_NAME = process.env.WTERM_MOBILE_DAEMON_SESSION || buildDaem
 const HIDDEN_TMUX_SESSIONS = new Set([DAEMON_SESSION_NAME, DEFAULT_DAEMON_SESSION_NAME]);
 const AUTO_COMMAND_DELAY_MS = 180;
 const REQUIRED_AUTH_TOKEN = process.env.WTERM_MOBILE_AUTH_TOKEN?.trim() || '';
-
-function inspectPayload(data: string) {
-  return {
-    text: JSON.stringify(data),
-    length: data.length,
-    codePoints: Array.from(data).map((char) => char.codePointAt(0)),
-  };
-}
+const INITIAL_SCROLLBACK_TAIL_LINES = 192;
+const SCROLLBACK_BACKFILL_CHUNK_LINES = 64;
+const FLUSH_INTERVAL_MS = 96;
+const BACKFILL_INTERVAL_MS = 260;
+const IDLE_BEFORE_BACKFILL_MS = 250;
+const MAX_CAPTURED_SCROLLBACK_LINES = DEFAULT_TERMINAL_CACHE_LINES;
 
 const sessions = new Map<string, Session>();
 
@@ -152,6 +162,17 @@ function killTmuxSession(input?: string) {
   return sessionName;
 }
 
+function clearSessionTimers(session: Session) {
+  if (session.flushTimer) {
+    clearTimeout(session.flushTimer);
+    session.flushTimer = null;
+  }
+  if (session.backfillTimer) {
+    clearTimeout(session.backfillTimer);
+    session.backfillTimer = null;
+  }
+}
+
 function createSession(ws: WebSocket): Session {
   const session: Session = {
     id: uuidv4(),
@@ -164,6 +185,11 @@ function createSession(ws: WebSocket): Session {
     cols: 80,
     rows: 24,
     lastScrollbackCount: -1,
+    missingPrefixCount: 0,
+    capturedScrollbackLines: [],
+    lastOutputAt: 0,
+    flushTimer: null,
+    backfillTimer: null,
   };
   sessions.set(session.id, session);
   return session;
@@ -175,6 +201,7 @@ function teardownSession(session: Session, reason: string, notifyClient = true) 
   }
 
   session.state = 'closed';
+  clearSessionTimers(session);
 
   if (session.ptyProcess) {
     try {
@@ -187,6 +214,8 @@ function teardownSession(session: Session, reason: string, notifyClient = true) 
 
   session.bridge = null;
   session.lastScrollbackCount = -1;
+  session.missingPrefixCount = 0;
+  session.capturedScrollbackLines = [];
 
   if (notifyClient) {
     sendMessage(session, { type: 'closed', payload: { reason } });
@@ -216,15 +245,11 @@ function cellsToLine(cells: TerminalCell[]) {
   return line.replace(/\s+$/u, '');
 }
 
-function buildSnapshot(session: Session, forceScrollback = false): TerminalSnapshot | null {
-  const bridge = session.bridge;
-  if (!bridge) {
-    return null;
-  }
-
+function buildViewport(bridge: WasmBridge) {
   const rows = bridge.getRows();
   const cols = bridge.getCols();
   const viewport: TerminalCell[][] = [];
+
   for (let row = 0; row < rows; row += 1) {
     const cells: TerminalCell[] = [];
     for (let col = 0; col < cols; col += 1) {
@@ -233,38 +258,188 @@ function buildSnapshot(session: Session, forceScrollback = false): TerminalSnaps
     viewport.push(cells);
   }
 
-  const scrollbackCount = bridge.getScrollbackCount();
-  const includeScrollback = forceScrollback || scrollbackCount !== session.lastScrollbackCount;
-  const scrollbackLines = includeScrollback
-    ? Array.from({ length: scrollbackCount }, (_, index) => {
-        const offset = scrollbackCount - 1 - index;
-        const lineLen = bridge.getScrollbackLineLen(offset);
-        const cells: TerminalCell[] = [];
-        for (let col = 0; col < lineLen; col += 1) {
-          cells.push(serializeCell(bridge.getScrollbackCell(offset, col)));
-        }
-        return cellsToLine(cells);
-      })
-    : undefined;
+  return viewport;
+}
 
-  session.lastScrollbackCount = scrollbackCount;
+function readScrollbackLineByOldestIndex(bridge: WasmBridge, totalCount: number, oldestIndex: number) {
+  const offset = totalCount - 1 - oldestIndex;
+  const lineLen = bridge.getScrollbackLineLen(offset);
+  const cells: TerminalCell[] = [];
+  for (let col = 0; col < lineLen; col += 1) {
+    cells.push(serializeCell(bridge.getScrollbackCell(offset, col)));
+  }
+  return cellsToLine(cells);
+}
+
+function readScrollbackRangeByOldestIndex(bridge: WasmBridge, startInclusive: number, endExclusive: number) {
+  const totalCount = bridge.getScrollbackCount();
+  if (totalCount <= 0 || endExclusive <= startInclusive) {
+    return [];
+  }
+
+  const start = Math.max(0, Math.min(startInclusive, totalCount));
+  const end = Math.max(start, Math.min(endExclusive, totalCount));
+  const lines: string[] = [];
+  for (let oldestIndex = start; oldestIndex < end; oldestIndex += 1) {
+    lines.push(readScrollbackLineByOldestIndex(bridge, totalCount, oldestIndex));
+  }
+  return lines;
+}
+
+function captureTmuxLines(sessionName: string, limit: number) {
+  const captureLimit = Math.max(0, Math.floor(limit));
+  if (captureLimit <= 0) {
+    return [];
+  }
+
+  const result = runTmux(['capture-pane', '-p', '-t', sessionName, '-S', `-${captureLimit}`]);
+  return result.stdout
+    .replace(/\r/g, '')
+    .split('\n')
+    .filter((line, index, source) => !(index === source.length - 1 && line === ''));
+}
+
+function sendInitialSnapshot(session: Session) {
+  const bridge = session.bridge;
+  if (!bridge) {
+    return;
+  }
+
+  const capturedLines = captureTmuxLines(session.sessionName, MAX_CAPTURED_SCROLLBACK_LINES + bridge.getRows());
+  const totalScrollback = Math.max(0, capturedLines.length - bridge.getRows());
+  const capturedScrollbackLines = totalScrollback > 0 ? capturedLines.slice(0, totalScrollback) : [];
+  const tailCount = Math.min(totalScrollback, INITIAL_SCROLLBACK_TAIL_LINES);
+  const tailStart = totalScrollback - tailCount;
+  const snapshot: TerminalSnapshot = {
+    cols: bridge.getCols(),
+    rows: bridge.getRows(),
+    viewport: buildViewport(bridge),
+    cursor: bridge.getCursor(),
+    cursorKeysApp: bridge.cursorKeysApp(),
+    scrollbackLines: capturedScrollbackLines.slice(tailStart, totalScrollback),
+  };
+
+  session.lastScrollbackCount = bridge.getScrollbackCount();
+  session.capturedScrollbackLines = capturedScrollbackLines;
+  session.missingPrefixCount = tailStart;
+  bridge.clearDirty();
+  sendMessage(session, { type: 'snapshot', payload: snapshot });
+}
+
+function buildViewportUpdate(bridge: WasmBridge): TerminalViewportUpdate {
+  const rowsPatch: TerminalViewportRowPatch[] = [];
+  const rows = bridge.getRows();
+  const cols = bridge.getCols();
+
+  for (let row = 0; row < rows; row += 1) {
+    if (!bridge.isDirtyRow(row)) {
+      continue;
+    }
+    const cells: TerminalCell[] = [];
+    for (let col = 0; col < cols; col += 1) {
+      cells.push(serializeCell(bridge.getCell(row, col)));
+    }
+    rowsPatch.push({ row, cells });
+  }
 
   return {
     cols,
     rows,
-    viewport,
+    rowsPatch,
     cursor: bridge.getCursor(),
     cursorKeysApp: bridge.cursorKeysApp(),
-    scrollbackLines,
   };
 }
 
-function pushSnapshot(session: Session, forceScrollback = false) {
-  const snapshot = buildSnapshot(session, forceScrollback);
-  if (!snapshot) {
+function scheduleBackfill(session: Session) {
+  if (session.backfillTimer || session.state !== 'connected' || session.missingPrefixCount <= 0 || !session.bridge) {
     return;
   }
-  sendMessage(session, { type: 'snapshot', payload: snapshot });
+
+  session.backfillTimer = setTimeout(() => {
+    session.backfillTimer = null;
+    const bridge = session.bridge;
+    if (!bridge || session.state !== 'connected' || session.missingPrefixCount <= 0) {
+      return;
+    }
+
+    if (Date.now() - session.lastOutputAt < IDLE_BEFORE_BACKFILL_MS) {
+      scheduleBackfill(session);
+      return;
+    }
+
+    const chunkSize = Math.min(SCROLLBACK_BACKFILL_CHUNK_LINES, session.missingPrefixCount);
+    const start = session.missingPrefixCount - chunkSize;
+    const lines = session.capturedScrollbackLines.slice(start, session.missingPrefixCount);
+    session.missingPrefixCount = start;
+
+    if (lines.length > 0) {
+      sendMessage(session, {
+        type: 'scrollback-update',
+        payload: {
+          mode: 'prepend',
+          lines,
+          remaining: session.missingPrefixCount,
+        },
+      });
+    }
+
+    if (session.missingPrefixCount > 0) {
+      scheduleBackfill(session);
+    }
+  }, BACKFILL_INTERVAL_MS);
+}
+
+function flushSessionUpdates(session: Session) {
+  session.flushTimer = null;
+
+  const bridge = session.bridge;
+  if (!bridge || session.state !== 'connected') {
+    return;
+  }
+
+  const currentScrollbackCount = bridge.getScrollbackCount();
+  if (session.lastScrollbackCount < 0 || currentScrollbackCount < session.lastScrollbackCount) {
+    sendInitialSnapshot(session);
+    scheduleBackfill(session);
+    return;
+  }
+
+  const newScrollbackLines = currentScrollbackCount - session.lastScrollbackCount;
+  if (newScrollbackLines > 0) {
+    const appended = readScrollbackRangeByOldestIndex(
+      bridge,
+      currentScrollbackCount - newScrollbackLines,
+      currentScrollbackCount,
+    );
+    if (appended.length > 0) {
+      sendMessage(session, {
+        type: 'scrollback-update',
+        payload: {
+          mode: 'append',
+          lines: appended,
+          remaining: session.missingPrefixCount,
+        },
+      });
+    }
+  }
+
+  const viewportUpdate = buildViewportUpdate(bridge);
+  if (viewportUpdate.rowsPatch.length > 0 || viewportUpdate.cursor.visible) {
+    sendMessage(session, { type: 'viewport-update', payload: viewportUpdate });
+  }
+
+  session.lastScrollbackCount = currentScrollbackCount;
+  bridge.clearDirty();
+  scheduleBackfill(session);
+}
+
+function scheduleFlush(session: Session) {
+  if (session.flushTimer || session.state !== 'connected') {
+    return;
+  }
+
+  session.flushTimer = setTimeout(() => flushSessionUpdates(session), FLUSH_INTERVAL_MS);
 }
 
 async function attachTmux(session: Session, payload: TmuxConnectPayload) {
@@ -274,6 +449,9 @@ async function attachTmux(session: Session, payload: TmuxConnectPayload) {
   session.cols = 80;
   session.rows = 24;
   session.lastScrollbackCount = -1;
+  session.missingPrefixCount = 0;
+  session.capturedScrollbackLines = [];
+  clearSessionTimers(session);
 
   sendMessage(session, { type: 'title', payload: session.sessionName });
 
@@ -308,12 +486,13 @@ async function attachTmux(session: Session, payload: TmuxConnectPayload) {
   session.ptyProcess = ptyProcess;
   session.state = 'connected';
   sendMessage(session, { type: 'connected', payload: { sessionId: session.id } });
-  pushSnapshot(session, true);
+  sendInitialSnapshot(session);
+  scheduleBackfill(session);
 
   ptyProcess.onData((data: string) => {
     session.bridge?.writeString(data);
-    sendMessage(session, { type: 'data', payload: data });
-    pushSnapshot(session);
+    session.lastOutputAt = Date.now();
+    scheduleFlush(session);
   });
 
   ptyProcess.onExit(({ exitCode, signal }) => {
@@ -349,8 +528,8 @@ function handleMessage(session: Session, rawData: RawData) {
       try {
         sendMessage(session, { type: 'sessions', payload: { sessions: listTmuxSessions() } });
       } catch (error) {
-        const message = error instanceof Error ? error.message : String(error);
-        sendMessage(session, { type: 'error', payload: { message: `Failed to list tmux sessions: ${message}`, code: 'list_sessions_failed' } });
+        const err = error instanceof Error ? error.message : String(error);
+        sendMessage(session, { type: 'error', payload: { message: `Failed to list tmux sessions: ${err}`, code: 'list_sessions_failed' } });
       }
       break;
     case 'connect':
@@ -361,8 +540,8 @@ function handleMessage(session: Session, rawData: RawData) {
         createDetachedTmuxSession(message.payload.sessionName);
         sendMessage(session, { type: 'sessions', payload: { sessions: listTmuxSessions() } });
       } catch (error) {
-        const message = error instanceof Error ? error.message : String(error);
-        sendMessage(session, { type: 'error', payload: { message: `Failed to create tmux session: ${message}`, code: 'tmux_create_failed' } });
+        const err = error instanceof Error ? error.message : String(error);
+        sendMessage(session, { type: 'error', payload: { message: `Failed to create tmux session: ${err}`, code: 'tmux_create_failed' } });
       }
       break;
     case 'tmux-rename-session':
@@ -370,8 +549,8 @@ function handleMessage(session: Session, rawData: RawData) {
         renameTmuxSession(message.payload.sessionName, message.payload.nextSessionName);
         sendMessage(session, { type: 'sessions', payload: { sessions: listTmuxSessions() } });
       } catch (error) {
-        const message = error instanceof Error ? error.message : String(error);
-        sendMessage(session, { type: 'error', payload: { message: `Failed to rename tmux session: ${message}`, code: 'tmux_rename_failed' } });
+        const err = error instanceof Error ? error.message : String(error);
+        sendMessage(session, { type: 'error', payload: { message: `Failed to rename tmux session: ${err}`, code: 'tmux_rename_failed' } });
       }
       break;
     case 'tmux-kill-session':
@@ -379,21 +558,13 @@ function handleMessage(session: Session, rawData: RawData) {
         killTmuxSession(message.payload.sessionName);
         sendMessage(session, { type: 'sessions', payload: { sessions: listTmuxSessions() } });
       } catch (error) {
-        const message = error instanceof Error ? error.message : String(error);
-        sendMessage(session, { type: 'error', payload: { message: `Failed to kill tmux session: ${message}`, code: 'tmux_kill_failed' } });
+        const err = error instanceof Error ? error.message : String(error);
+        sendMessage(session, { type: 'error', payload: { message: `Failed to kill tmux session: ${err}`, code: 'tmux_kill_failed' } });
       }
       break;
     case 'input':
       if (session.state === 'connected' && session.ptyProcess) {
-        console.log(
-          `[${new Date().toISOString()}] session ${session.id} ws input`,
-          inspectPayload(message.payload),
-        );
         session.ptyProcess.write(message.payload);
-        console.log(
-          `[${new Date().toISOString()}] session ${session.id} tmux write`,
-          inspectPayload(message.payload),
-        );
       }
       break;
     case 'resize':
@@ -402,6 +573,12 @@ function handleMessage(session: Session, rawData: RawData) {
         session.rows = message.payload.rows;
         session.ptyProcess.resize(message.payload.cols, message.payload.rows);
         session.bridge?.resize(message.payload.cols, message.payload.rows);
+        session.lastScrollbackCount = -1;
+        session.missingPrefixCount = 0;
+        session.capturedScrollbackLines = [];
+        clearSessionTimers(session);
+        sendInitialSnapshot(session);
+        scheduleBackfill(session);
       }
       break;
     case 'ping':
@@ -413,7 +590,15 @@ function handleMessage(session: Session, rawData: RawData) {
   }
 }
 
-const wss = new WebSocketServer({ port: PORT, host: HOST });
+const wss = new WebSocketServer({
+  port: PORT,
+  host: HOST,
+  perMessageDeflate: {
+    threshold: 256,
+    clientNoContextTakeover: true,
+    serverNoContextTakeover: true,
+  },
+});
 
 function extractAuthToken(rawUrl?: string) {
   try {
@@ -458,8 +643,3 @@ wss.on('listening', () => {
   console.log(`  - active logs: ${join(homedir(), '.wterm-mobile', 'logs')}`);
   console.log(`  - auth: ${REQUIRED_AUTH_TOKEN ? 'enabled' : 'disabled'}`);
 });
-
-const logDir = join(homedir(), '.wterm-mobile', 'logs');
-if (!existsSync(logDir)) {
-  mkdirSync(logDir, { recursive: true });
-}

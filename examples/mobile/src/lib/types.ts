@@ -57,6 +57,8 @@ export interface Session {
   customName?: string;       // 用户重命名的名称
   outputHistory?: string;    // 当前终端缓存输出
   bufferLines?: string[];    // 按行缓存的 terminal buffer 快照
+  bufferUpdateKind?: 'replace' | 'append' | 'prepend';
+  bufferRevision?: number;
   remoteSnapshot?: TerminalSnapshot;
   reconnectAttempt?: number;
   lastError?: string;
@@ -84,6 +86,25 @@ export interface TerminalSnapshot {
   cursor: TerminalCursor;
   cursorKeysApp: boolean;
   scrollbackLines?: string[];
+}
+
+export interface TerminalViewportRowPatch {
+  row: number;
+  cells: TerminalCell[];
+}
+
+export interface TerminalViewportUpdate {
+  cols: number;
+  rows: number;
+  rowsPatch: TerminalViewportRowPatch[];
+  cursor: TerminalCursor;
+  cursorKeysApp: boolean;
+}
+
+export interface TerminalScrollbackUpdate {
+  mode: 'append' | 'prepend' | 'reset';
+  lines: string[];
+  remaining?: number;
 }
 
 // ============================================
@@ -180,6 +201,8 @@ export type ServerMessage =
   | { type: 'sessions'; payload: { sessions: string[] } }
   | { type: 'data'; payload: string }
   | { type: 'snapshot'; payload: TerminalSnapshot }
+  | { type: 'viewport-update'; payload: TerminalViewportUpdate }
+  | { type: 'scrollback-update'; payload: TerminalScrollbackUpdate }
   | { type: 'error'; payload: { message: string; code?: string } }
   | { type: 'title'; payload: string }
   | { type: 'closed'; payload: { reason: string } }

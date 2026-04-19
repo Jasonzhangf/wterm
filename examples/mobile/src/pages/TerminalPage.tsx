@@ -183,8 +183,8 @@ export function TerminalPage({
 
   const viewportInset = Math.max(0, Math.round(baseViewportHeight - viewportHeight));
   const resolvedKeyboardInset = Math.max(keyboardInset, viewportInset);
-  const effectiveHeight = Math.max(0, baseViewportHeight - resolvedKeyboardInset);
-  const canvasHeight = Math.max(0, effectiveHeight - headerHeight - quickBarHeight);
+  const shellHeight = Math.max(0, baseViewportHeight);
+  const canvasHeight = Math.max(0, shellHeight - headerHeight - quickBarHeight);
 
   useEffect(() => {
     const headerNode = headerRef.current;
@@ -213,8 +213,8 @@ export function TerminalPage({
   return (
     <div
       style={{
-        height: effectiveHeight ? `${effectiveHeight}px` : '100dvh',
-        maxHeight: effectiveHeight ? `${effectiveHeight}px` : '100dvh',
+        height: shellHeight ? `${shellHeight}px` : '100dvh',
+        maxHeight: shellHeight ? `${shellHeight}px` : '100dvh',
         overflow: 'hidden',
         display: 'flex',
         flexDirection: 'column',
@@ -233,30 +233,40 @@ export function TerminalPage({
           onCloseSession={onCloseSession}
         />
       </div>
+      <div
+        style={{
+          display: 'flex',
+          flexDirection: 'column',
+          transform: resolvedKeyboardInset > 0 ? `translateY(-${resolvedKeyboardInset}px)` : 'translateY(0px)',
+          transition: 'transform 140ms ease-out',
+          willChange: 'transform',
+        }}
+      >
         <TerminalCanvas
-        sessions={sessions}
-        activeSession={activeSession}
-        onTitleChange={onTitleChange}
-        onResize={onResize}
-        onInput={onTerminalInput}
-        onBufferLinesChange={onBufferLinesChange}
-        focusNonce={focusNonce}
+          sessions={sessions}
+          activeSession={activeSession}
+          onTitleChange={onTitleChange}
+          onResize={onResize}
+          onInput={onTerminalInput}
+          onBufferLinesChange={onBufferLinesChange}
+          focusNonce={focusNonce}
           allowDomFocus={true}
           domInputOffscreen={isAndroid}
           resumeNonce={resumeNonce}
-        fontSize={terminalFontSize}
-        onFontSizeChange={setTerminalFontSize}
-        onSwipeSession={onSwipeSession}
-        heightPx={canvasHeight}
-      />
-      <div ref={quickBarRef}>
-        <TerminalQuickBar
-          quickActions={quickActions}
-          onSendSequence={onQuickActionInput}
-          keyboardVisible={keyboardInset > 0}
-          onToggleKeyboard={handleToggleKeyboard}
-          onQuickActionsChange={onQuickActionsChange}
+          fontSize={terminalFontSize}
+          onFontSizeChange={setTerminalFontSize}
+          onSwipeSession={onSwipeSession}
+          heightPx={canvasHeight}
         />
+        <div ref={quickBarRef}>
+          <TerminalQuickBar
+            quickActions={quickActions}
+            onSendSequence={onQuickActionInput}
+            keyboardVisible={keyboardInset > 0}
+            onToggleKeyboard={handleToggleKeyboard}
+            onQuickActionsChange={onQuickActionsChange}
+          />
+        </div>
       </div>
     </div>
   );

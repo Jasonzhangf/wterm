@@ -3,31 +3,29 @@
  */
 
 import React, { createContext, useCallback, useContext, useEffect, useReducer, useRef } from 'react';
-import type { ClientMessage, Host, HostConfigMessage, ServerMessage, Session, SessionSnapshot, SessionState, TerminalCell, TerminalSnapshot } from '../lib/types';
+import type {
+  ClientMessage,
+  Host,
+  HostConfigMessage,
+  ServerMessage,
+  Session,
+  SessionSnapshot,
+  SessionState,
+  TerminalCell,
+  TerminalScrollbackUpdate,
+  TerminalSnapshot,
+  TerminalViewportUpdate,
+} from '../lib/types';
 import { STORAGE_KEYS } from '../lib/types';
 import { buildBridgeUrl } from '../lib/bridge-url';
 import { getResolvedSessionName } from '../lib/connection-target';
 import { DEFAULT_TERMINAL_CACHE_LINES } from '../lib/mobile-config';
 
-const SESSION_DATA_EVENT = 'wterm-mobile:session-data';
 const SESSION_STATUS_EVENT = 'wterm-mobile:session-status';
 
 const RECONNECT_BASE_DELAY_MS = 1200;
 const RECONNECT_MAX_DELAY_MS = 30000;
 const POST_SUCCESS_NEXT_RETRY_DELAY_MS = 240;
-
-function inspectPayload(data: string) {
-  return {
-    text: JSON.stringify(data),
-    length: data.length,
-    codePoints: Array.from(data).map((char) => char.codePointAt(0)),
-  };
-}
-
-function emitSessionData(sessionId: string, data: string) {
-  if (typeof window === 'undefined') return;
-  window.dispatchEvent(new CustomEvent(SESSION_DATA_EVENT, { detail: { sessionId, data } }));
-}
 
 function emitSessionStatus(sessionId: string, type: 'closed' | 'error', message?: string) {
   if (typeof window === 'undefined') return;
@@ -44,6 +42,8 @@ type SessionAction =
   | { type: 'CREATE_SESSION'; session: Session; activate: boolean }
   | { type: 'UPDATE_SESSION'; id: string; updates: Partial<Session> }
   | { type: 'SET_SESSION_SNAPSHOT'; id: string; snapshot: TerminalSnapshot; cacheLines: number }
+  | { type: 'APPLY_VIEWPORT_UPDATE'; id: string; update: TerminalViewportUpdate; cacheLines: number }
+  | { type: 'APPLY_SCROLLBACK_UPDATE'; id: string; update: TerminalScrollbackUpdate; cacheLines: number }
   | { type: 'SET_SESSION_BUFFER_LINES'; id: string; lines: string[]; cacheLines: number }
   | { type: 'DELETE_SESSION'; id: string }
   | { type: 'SET_ACTIVE_SESSION'; id: string }
@@ -96,6 +96,44 @@ function mergeSnapshotIntoBufferLines(snapshot: TerminalSnapshot, previousLines:
   return normalizeBufferLines([...retained, ...viewportLines], cacheLines);
 }
 
+function createBlankCell(): TerminalCell {
+  return {
+    char: 32,
+    fg: 256,
+    bg: 256,
+    flags: 0,
+    width: 1,
+  };
+}
+
+function applyViewportUpdate(previous: TerminalSnapshot | undefined, update: TerminalViewportUpdate): TerminalSnapshot {
+  const viewport =
+    previous && previous.cols === update.cols && previous.rows === update.rows
+      ? previous.viewport.map((row) => row.map((cell) => ({ ...cell })))
+      : Array.from({ length: update.rows }, () =>
+          Array.from({ length: update.cols }, () => createBlankCell()),
+        );
+
+  for (const patch of update.rowsPatch) {
+    if (patch.row < 0 || patch.row >= viewport.length) {
+      continue;
+    }
+    viewport[patch.row] = patch.cells.map((cell) => ({ ...cell }));
+  }
+
+  return {
+    cols: update.cols,
+    rows: update.rows,
+    viewport,
+    cursor: update.cursor,
+    cursorKeysApp: update.cursorKeysApp,
+  };
+}
+
+function incrementBufferRevision(session: Session) {
+  return (session.bufferRevision || 0) + 1;
+}
+
 function sessionReducer(state: SessionManagerState, action: SessionAction): SessionManagerState {
   switch (action.type) {
     case 'CREATE_SESSION': {
@@ -123,6 +161,62 @@ function sessionReducer(state: SessionManagerState, action: SessionAction): Sess
             ...session,
             remoteSnapshot: action.snapshot,
             bufferLines: nextLines,
+            bufferUpdateKind: 'replace',
+            bufferRevision: incrementBufferRevision(session),
+            outputHistory: trimOutputHistory(nextLines.join('\n'), action.cacheLines),
+          };
+        }),
+      };
+    case 'APPLY_VIEWPORT_UPDATE':
+      return {
+        ...state,
+        sessions: state.sessions.map((session) => {
+          if (session.id !== action.id) {
+            return session;
+          }
+          const nextSnapshot = applyViewportUpdate(session.remoteSnapshot, action.update);
+          const nextLines = mergeSnapshotIntoBufferLines(nextSnapshot, session.bufferLines, action.cacheLines);
+          return {
+            ...session,
+            remoteSnapshot: nextSnapshot,
+            bufferLines: nextLines,
+            outputHistory: trimOutputHistory(nextLines.join('\n'), action.cacheLines),
+          };
+        }),
+      };
+    case 'APPLY_SCROLLBACK_UPDATE':
+      return {
+        ...state,
+        sessions: state.sessions.map((session) => {
+          if (session.id !== action.id) {
+            return session;
+          }
+
+          const currentLines = Array.isArray(session.bufferLines) ? session.bufferLines : [];
+          const viewportLineCount = session.remoteSnapshot?.rows || 0;
+          const currentScrollback = viewportLineCount > 0 ? currentLines.slice(0, Math.max(0, currentLines.length - viewportLineCount)) : currentLines;
+          const viewportLines = viewportLineCount > 0 ? currentLines.slice(-viewportLineCount) : [];
+
+          let nextScrollback = currentScrollback;
+          let kind: Session['bufferUpdateKind'] = 'append';
+
+          if (action.update.mode === 'reset') {
+            nextScrollback = action.update.lines.slice();
+            kind = 'replace';
+          } else if (action.update.mode === 'prepend') {
+            nextScrollback = [...action.update.lines, ...currentScrollback];
+            kind = 'prepend';
+          } else {
+            nextScrollback = [...currentScrollback, ...action.update.lines];
+            kind = 'append';
+          }
+
+          const nextLines = normalizeBufferLines([...nextScrollback, ...viewportLines], action.cacheLines);
+          return {
+            ...session,
+            bufferLines: nextLines,
+            bufferUpdateKind: kind,
+            bufferRevision: incrementBufferRevision(session),
             outputHistory: trimOutputHistory(nextLines.join('\n'), action.cacheLines),
           };
         }),
@@ -136,6 +230,8 @@ function sessionReducer(state: SessionManagerState, action: SessionAction): Sess
             ? {
                 ...session,
                 bufferLines: nextLines,
+                bufferUpdateKind: 'replace',
+                bufferRevision: incrementBufferRevision(session),
                 outputHistory: trimOutputHistory(nextLines.join('\n'), action.cacheLines),
               }
             : session,
@@ -198,6 +294,7 @@ interface CreateSessionOptions {
   customName?: string;
   outputHistory?: string;
   bufferLines?: string[];
+  remoteSnapshot?: TerminalSnapshot;
   createdAt?: number;
   sessionId?: string;
 }
@@ -252,6 +349,9 @@ function normalizeRestoredSnapshots(input: unknown): SessionSnapshot[] {
         : typeof item.outputHistory === 'string'
           ? item.outputHistory.split('\n')
           : [],
+      remoteSnapshot: item.remoteSnapshot && typeof item.remoteSnapshot === 'object'
+        ? item.remoteSnapshot as TerminalSnapshot
+        : undefined,
     }))
     .filter((item) => item.bridgeHost.trim().length > 0)
     .sort((a, b) => a.createdAt - b.createdAt);
@@ -271,6 +371,7 @@ function toSessionSnapshot(session: Session): SessionSnapshot {
     createdAt: session.createdAt,
     outputHistory: session.outputHistory,
     bufferLines: session.bufferLines,
+    remoteSnapshot: session.remoteSnapshot,
   };
 }
 
@@ -280,6 +381,7 @@ export function SessionProvider({ children, wsUrl, terminalCacheLines = DEFAULT_
   const wsRefs = useRef<Map<string, WebSocket>>(new Map());
   const pingIntervals = useRef<Map<string, ReturnType<typeof setInterval>>>(new Map());
   const sessionHostRef = useRef<Map<string, Host>>(new Map());
+  const viewportSizeRef = useRef<Map<string, { cols: number; rows: number }>>(new Map());
   const reconnectBucketsRef = useRef<Map<string, ReconnectBucket>>(new Map());
   const manualCloseRef = useRef<Set<string>>(new Set());
   const restoreStartedRef = useRef(false);
@@ -498,8 +600,11 @@ export function SessionProvider({ children, wsUrl, terminalCacheLines = DEFAULT_
             case 'snapshot':
               dispatch({ type: 'SET_SESSION_SNAPSHOT', id: nextSessionId, snapshot: msg.payload, cacheLines: terminalCacheLines });
               break;
-            case 'data':
-              emitSessionData(nextSessionId, msg.payload);
+            case 'viewport-update':
+              dispatch({ type: 'APPLY_VIEWPORT_UPDATE', id: nextSessionId, update: msg.payload, cacheLines: terminalCacheLines });
+              break;
+            case 'scrollback-update':
+              dispatch({ type: 'APPLY_SCROLLBACK_UPDATE', id: nextSessionId, update: msg.payload, cacheLines: terminalCacheLines });
               break;
             case 'title':
               dispatch({ type: 'SET_SESSION_TITLE', id: nextSessionId, title: msg.payload });
@@ -649,8 +754,11 @@ export function SessionProvider({ children, wsUrl, terminalCacheLines = DEFAULT_
           case 'snapshot':
             dispatch({ type: 'SET_SESSION_SNAPSHOT', id: sessionId, snapshot: msg.payload, cacheLines: terminalCacheLines });
             break;
-          case 'data':
-            emitSessionData(sessionId, msg.payload);
+          case 'viewport-update':
+            dispatch({ type: 'APPLY_VIEWPORT_UPDATE', id: sessionId, update: msg.payload, cacheLines: terminalCacheLines });
+            break;
+          case 'scrollback-update':
+            dispatch({ type: 'APPLY_SCROLLBACK_UPDATE', id: sessionId, update: msg.payload, cacheLines: terminalCacheLines });
             break;
           case 'error':
             finalizeFailure(msg.payload.message, msg.payload.code !== 'unauthorized');
@@ -693,6 +801,9 @@ export function SessionProvider({ children, wsUrl, terminalCacheLines = DEFAULT_
       customName: options?.customName?.trim() || undefined,
       outputHistory: options?.outputHistory || '',
       bufferLines: normalizeBufferLines(options?.bufferLines || options?.outputHistory?.split('\n') || [], terminalCacheLines),
+      remoteSnapshot: options?.remoteSnapshot,
+      bufferUpdateKind: 'replace',
+      bufferRevision: 0,
       reconnectAttempt: 0,
       createdAt: options?.createdAt || Date.now(),
     };
@@ -712,6 +823,7 @@ export function SessionProvider({ children, wsUrl, terminalCacheLines = DEFAULT_
     }
     cleanupSocket(id, true);
     sessionHostRef.current.delete(id);
+    viewportSizeRef.current.delete(id);
     dispatch({ type: 'DELETE_SESSION', id });
   }, [cleanupSocket, clearReconnectForSession]);
 
@@ -774,29 +886,25 @@ export function SessionProvider({ children, wsUrl, terminalCacheLines = DEFAULT_
   const sendMessage = useCallback((sessionId: string, msg: ClientMessage) => {
     const ws = wsRefs.current.get(sessionId);
     if (ws && ws.readyState === WebSocket.OPEN) {
-      if (msg.type === 'input') {
-        console.debug('[SessionContext] ws input ->', {
-          sessionId,
-          ...inspectPayload(msg.payload),
-        });
-      }
       ws.send(JSON.stringify(msg));
     }
   }, []);
 
   const sendInput = useCallback((data: string) => {
     if (stateRef.current.activeSessionId) {
-      console.debug('[SessionContext] app input ->', {
-        sessionId: stateRef.current.activeSessionId,
-        ...inspectPayload(data),
-      });
       sendMessage(stateRef.current.activeSessionId, { type: 'input', payload: data });
     }
   }, [sendMessage]);
 
   const resizeTerminal = useCallback((cols: number, rows: number) => {
     if (stateRef.current.activeSessionId) {
-      sendMessage(stateRef.current.activeSessionId, { type: 'resize', payload: { cols, rows } });
+      const sessionId = stateRef.current.activeSessionId;
+      const previous = viewportSizeRef.current.get(sessionId);
+      if (previous && previous.cols === cols && previous.rows === rows) {
+        return;
+      }
+      viewportSizeRef.current.set(sessionId, { cols, rows });
+      sendMessage(sessionId, { type: 'resize', payload: { cols, rows } });
     }
   }, [sendMessage]);
 
@@ -843,6 +951,7 @@ export function SessionProvider({ children, wsUrl, terminalCacheLines = DEFAULT_
             customName: snapshot.customName,
             outputHistory: snapshot.outputHistory,
             bufferLines: snapshot.bufferLines,
+            remoteSnapshot: snapshot.remoteSnapshot,
             activate: snapshot.sessionId === activeSessionId,
           },
         );
@@ -893,4 +1002,4 @@ export function useSession(): SessionContextValue {
   return context;
 }
 
-export { SESSION_DATA_EVENT, SESSION_STATUS_EVENT };
+export { SESSION_STATUS_EVENT };

@@ -58,6 +58,7 @@ export function TerminalCanvas({
   const swipeStartPoint = useRef<{ x: number; y: number } | null>(null);
   const indicatorTimeout = useRef<number | null>(null);
   const [showScaleIndicator, setShowScaleIndicator] = useState(false);
+  const [scrollRequest, setScrollRequest] = useState<{ direction: 'up' | 'down'; nonce: number } | undefined>(undefined);
 
   useEffect(() => {
     pinchStartFontSize.current = fontSize;
@@ -176,6 +177,9 @@ export function TerminalCanvas({
                   sessionId={session.id}
                   initialOutputHistory={session.outputHistory}
                   initialBufferLines={session.bufferLines}
+                  bufferUpdateKind={session.bufferUpdateKind}
+                  bufferRevision={session.bufferRevision}
+                  scrollRequest={isActive ? scrollRequest : undefined}
                   snapshot={session.remoteSnapshot}
                   active={isActive}
                   allowDomFocus={allowDomFocus}
@@ -209,6 +213,49 @@ export function TerminalCanvas({
           <div style={{ fontSize: '14px' }}>Go back to Connections and open a host card.</div>
         </div>
       )}
+      {activeSession ? (
+        <div
+          style={{
+            position: 'absolute',
+            right: '12px',
+            bottom: '16px',
+            zIndex: 4,
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '10px',
+          }}
+        >
+          {[
+            { direction: 'up' as const, label: '↑' },
+            { direction: 'down' as const, label: '↓' },
+          ].map((item) => (
+            <button
+              key={item.direction}
+              type="button"
+              onClick={() =>
+                setScrollRequest({
+                  direction: item.direction,
+                  nonce: Date.now(),
+                })
+              }
+              style={{
+                width: '42px',
+                height: '42px',
+                borderRadius: '999px',
+                border: '1px solid rgba(255,255,255,0.14)',
+                background: 'rgba(18, 24, 38, 0.88)',
+                color: '#fff',
+                fontSize: '22px',
+                fontWeight: 700,
+                boxShadow: '0 8px 24px rgba(0,0,0,0.28)',
+                backdropFilter: 'blur(8px)',
+              }}
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
+      ) : null}
     </div>
   );
 }

@@ -37,6 +37,8 @@ interface TmuxConnectPayload {
   bridgeHost: string;
   bridgePort: number;
   sessionName: string;
+  cols?: number;
+  rows?: number;
   autoCommand?: string;
 }
 
@@ -939,6 +941,10 @@ async function attachTmux(session: ClientSession, payload: TmuxConnectPayload) {
   clearClientBackfillTimer(session);
   const nextSessionName = sanitizeSessionName(payload.sessionName || payload.name);
   const nextMirrorKey = getMirrorKey(nextSessionName);
+  const requestedCols =
+    typeof payload.cols === 'number' && Number.isFinite(payload.cols) ? Math.max(1, Math.floor(payload.cols)) : session.cols;
+  const requestedRows =
+    typeof payload.rows === 'number' && Number.isFinite(payload.rows) ? Math.max(1, Math.floor(payload.rows)) : session.rows;
 
   const previousMirror = getClientMirror(session);
   if (previousMirror) {
@@ -950,10 +956,16 @@ async function attachTmux(session: ClientSession, payload: TmuxConnectPayload) {
   session.sessionName = nextSessionName;
   session.mirrorKey = nextMirrorKey;
   session.backfillCursor = null;
+  session.cols = requestedCols;
+  session.rows = requestedRows;
 
   let mirror = mirrors.get(nextMirrorKey);
   if (!mirror) {
     mirror = createMirror(nextSessionName);
+  }
+  if (mirror.state !== 'connected') {
+    mirror.cols = requestedCols;
+    mirror.rows = requestedRows;
   }
 
   mirror.subscribers.add(session.id);

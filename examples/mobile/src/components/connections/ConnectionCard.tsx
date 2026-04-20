@@ -12,6 +12,7 @@ interface ConnectionCardProps {
   onSecondaryAction?: () => void;
   onTertiaryAction?: () => void;
   tertiaryLabel?: string;
+  onLongPress?: () => void;
 }
 
 export function ConnectionCard({
@@ -26,11 +27,44 @@ export function ConnectionCard({
   onPrimaryAction,
   onSecondaryAction,
   onTertiaryAction,
+  onLongPress,
 }: ConnectionCardProps) {
   const hasPreview = Boolean(preview?.trim());
+  let longPressTimer: number | null = null;
+
+  const clearLongPress = () => {
+    if (longPressTimer !== null) {
+      window.clearTimeout(longPressTimer);
+      longPressTimer = null;
+    }
+  };
+
+  const startLongPress = () => {
+    if (!onLongPress) {
+      return;
+    }
+    clearLongPress();
+    longPressTimer = window.setTimeout(() => {
+      longPressTimer = null;
+      onLongPress();
+    }, 380);
+  };
 
   return (
     <div
+      onContextMenu={(event) => {
+        if (!onLongPress) {
+          return;
+        }
+        event.preventDefault();
+        onLongPress();
+      }}
+      onTouchStart={startLongPress}
+      onTouchEnd={clearLongPress}
+      onTouchCancel={clearLongPress}
+      onMouseDown={startLongPress}
+      onMouseUp={clearLongPress}
+      onMouseLeave={clearLongPress}
       style={{
         borderRadius: '20px',
         backgroundColor: mobileTheme.colors.shell,

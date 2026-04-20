@@ -278,17 +278,6 @@ function AppContent({ bridgeSettings, setBridgeSettings }: AppContentProps) {
     setPageState(openTerminalPage(sessionId));
   }, [switchSession]);
 
-  const handleRestoreSessionGroup = useCallback((group: { name: string; bridgeHost: string; bridgePort: number; authToken?: string; sessionNames: string[] }) => {
-    handleOpenMultipleTmuxSessions(
-      {
-        bridgeHost: group.bridgeHost,
-        bridgePort: group.bridgePort,
-        authToken: group.authToken,
-      },
-      group.sessionNames,
-    );
-  }, [handleOpenMultipleTmuxSessions]);
-
   const handleOpenGroupSession = useCallback((group: { bridgeHost: string; bridgePort: number; authToken?: string }, sessionName: string) => {
     handleQuickConnectDraft(
       {
@@ -308,6 +297,56 @@ function AppContent({ bridgeSettings, setBridgeSettings }: AppContentProps) {
       group.bridgeHost,
     );
   }, [handleQuickConnectDraft]);
+
+  const handleOpenServerGroups = useCallback((groups: Array<{
+    name: string;
+    bridgeHost: string;
+    bridgePort: number;
+    authToken?: string;
+    sessionNames: string[];
+  }>) => {
+    let focusSessionId: string | null = null;
+
+    groups.forEach((group) => {
+      const uniqueSessionNames = [...new Set(group.sessionNames.filter((item) => item.trim().length > 0))];
+      if (uniqueSessionNames.length === 0) {
+        return;
+      }
+
+      uniqueSessionNames.forEach((sessionName, index) => {
+        const draft = buildDraftFromTmuxSession(
+          hosts,
+          bridgeSettings.servers,
+          {
+            bridgeHost: group.bridgeHost,
+            bridgePort: group.bridgePort,
+            authToken: group.authToken,
+          },
+          sessionName,
+        );
+        const sessionId = openDraftAsSession(draft, {
+          rememberName: group.bridgeHost,
+          activate: !focusSessionId && index === 0,
+          navigate: false,
+        }).sessionId;
+        if (!focusSessionId) {
+          focusSessionId = sessionId;
+        }
+      });
+
+      recordSessionGroupOpen({
+        name: group.name,
+        bridgeHost: group.bridgeHost,
+        bridgePort: group.bridgePort,
+        authToken: group.authToken,
+        sessionNames: uniqueSessionNames,
+      });
+    });
+
+    if (focusSessionId) {
+      setPageState(openTerminalPage(focusSessionId));
+    }
+  }, [bridgeSettings.servers, hosts, openDraftAsSession, recordSessionGroupOpen]);
 
   const handleTitleChange = useCallback((title: string) => {
     console.log('[App] Terminal title:', title);
@@ -406,10 +445,9 @@ function AppContent({ bridgeSettings, setBridgeSettings }: AppContentProps) {
             hosts={sortedHosts}
             sessions={sessions}
             sessionGroups={sessionGroups}
-            onConnect={handleConnect}
             onResumeSession={handleResumeSession}
-            onRestoreSessionGroup={handleRestoreSessionGroup}
             onOpenGroupSession={handleOpenGroupSession}
+            onOpenServerGroups={handleOpenServerGroups}
             onEdit={handleEdit}
             onDelete={handleDelete}
             onAddNew={handleAddNew}

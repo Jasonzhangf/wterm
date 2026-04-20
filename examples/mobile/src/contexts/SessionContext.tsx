@@ -19,6 +19,7 @@ import type {
 import { STORAGE_KEYS } from '../lib/types';
 import { buildBridgeUrl } from '../lib/bridge-url';
 import { getResolvedSessionName } from '../lib/connection-target';
+import { getDefaultTerminalViewportSize } from '../lib/default-terminal-viewport';
 import { DEFAULT_TERMINAL_CACHE_LINES } from '../lib/mobile-config';
 
 const SESSION_STATUS_EVENT = 'wterm-mobile:session-status';
@@ -29,6 +30,20 @@ const POST_SUCCESS_NEXT_RETRY_DELAY_MS = 240;
 const IMAGE_PASTE_READY_TIMEOUT_MS = 6000;
 const CLIENT_PING_INTERVAL_MS = 30000;
 const CLIENT_PONG_TIMEOUT_MS = 70000;
+
+function resolveInitialViewportSize(
+  viewportMap: Map<string, { cols: number; rows: number }>,
+  sessionId: string,
+) {
+  const current = viewportMap.get(sessionId);
+  if (current) {
+    return current;
+  }
+
+  const fallback = getDefaultTerminalViewportSize();
+  viewportMap.set(sessionId, fallback);
+  return fallback;
+}
 
 function emitSessionStatus(sessionId: string, type: 'closed' | 'error', message?: string) {
   if (typeof window === 'undefined') return;
@@ -716,6 +731,7 @@ export function SessionProvider({ children, wsUrl, terminalCacheLines = DEFAULT_
 
       ws.onopen = () => {
         const targetSessionName = getResolvedSessionName(targetHost);
+        const viewport = resolveInitialViewportSize(viewportSizeRef.current, nextSessionId);
         dispatch({
           type: 'UPDATE_SESSION',
           id: nextSessionId,
@@ -730,6 +746,8 @@ export function SessionProvider({ children, wsUrl, terminalCacheLines = DEFAULT_
           bridgeHost: targetHost.bridgeHost,
           bridgePort: targetHost.bridgePort,
           sessionName: targetSessionName,
+          cols: viewport.cols,
+          rows: viewport.rows,
           authToken: targetHost.authToken,
           autoCommand: targetHost.autoCommand,
           authType: targetHost.authType,
@@ -901,11 +919,14 @@ export function SessionProvider({ children, wsUrl, terminalCacheLines = DEFAULT_
     };
 
     ws.onopen = () => {
+      const viewport = resolveInitialViewportSize(viewportSizeRef.current, sessionId);
       const hostConfig: HostConfigMessage = {
         name: host.name,
         bridgeHost: host.bridgeHost,
         bridgePort: host.bridgePort,
         sessionName: getResolvedSessionName(host),
+        cols: viewport.cols,
+        rows: viewport.rows,
         authToken: host.authToken,
         autoCommand: host.autoCommand,
         authType: host.authType,

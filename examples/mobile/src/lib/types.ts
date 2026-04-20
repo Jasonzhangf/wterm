@@ -228,6 +228,8 @@ export interface HostConfigMessage {
   bridgeHost: string;
   bridgePort: number;
   sessionName: string;
+  cols?: number;
+  rows?: number;
   authToken?: string;
   autoCommand?: string;
   authType: 'password' | 'key';

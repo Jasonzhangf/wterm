@@ -1,4 +1,0 @@
-
-> @wterm/mobile@0.1.0 type-check /Volumes/extension/code/wterm/examples/mobile
-> tsc --noEmit
-

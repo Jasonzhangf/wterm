@@ -72,6 +72,8 @@ Review -> Freeze -> Implement -> Verify -> Evidence -> Distill
 - 命令输出
 - APK 路径
 - logcat / console
+- 证据默认落本地 `examples/mobile/evidence/<date-task>/`
+- `evidence/` 不作为 GitHub 主线提交内容；Git 中只保留目录说明，分享时按需挑选/打包
 
 ### 完成证据最低标准
 

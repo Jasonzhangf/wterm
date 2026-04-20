@@ -1,3 +1,0 @@
-$ HOME=<temp> bash ./examples/mobile/scripts/wterm-mobile-daemon.sh status
-wterm-mobile daemon not running (38433)
-config=/tmp/wterm-mobile-auth-config-status-aKUg3O/.wterm/config.json found=1 auth=config

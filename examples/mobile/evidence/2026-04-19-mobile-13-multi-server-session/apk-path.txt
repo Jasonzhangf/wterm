@@ -1,2 +1,0 @@
-examples/mobile/android/app/build/outputs/apk/debug/app-debug.apk
--rw-r--r--@ 1 fanzhang  staff   4.6M Apr 19 08:43 examples/mobile/android/app/build/outputs/apk/debug/app-debug.apk

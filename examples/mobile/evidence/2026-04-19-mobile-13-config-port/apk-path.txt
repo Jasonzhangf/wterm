@@ -1,1 +1,0 @@
-/Volumes/extension/code/wterm/examples/mobile/android/app/build/outputs/apk/debug/app-debug.apk

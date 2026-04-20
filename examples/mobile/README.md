@@ -12,7 +12,7 @@ Android 终端 example，基于 Capacitor + @wterm/react。
 - `task.md`：当前任务板
 - `CACHE.md`：本轮短期上下文
 - `MEMORY.md`：长期项目经验
-- `evidence/`：截图、日志、安装态证据
+- `evidence/`：本地截图、日志、安装态证据（默认不进 Git，仅保留目录说明）
 - `scripts/`：构建 / 安装 / 验证脚手架
 - `note.md`：agent 自己看的工作笔记，不是项目主真源
 
@@ -78,3 +78,4 @@ wterm daemon status
 - 不修改 `@wterm/core`、`@wterm/dom`、`@wterm/react`
 - 手机端只做 client
 - 运行态改动必须有真机或安装态证据
+- `examples/mobile/evidence/` 是本地证据目录，不应把整批截图/日志历史直接推到 GitHub 主线

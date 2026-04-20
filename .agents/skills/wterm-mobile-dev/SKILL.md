@@ -48,6 +48,7 @@ description: "wterm-mobile Android 终端应用开发工作流 - 基于 Capacito
 - `CACHE.md`：本轮短期上下文
 - `MEMORY.md`：长期可复用经验
 - `evidence/`：截图、日志、APK、真机证据
+  - 说明：`examples/mobile/evidence/` 是本地证据仓，默认不进 Git 主线；Git 中只保留目录说明文件
 
 ### 2.3 旧文档处理
 - `examples/mobile/note.md` 是 agent 自己看的工作笔记，不是主真源

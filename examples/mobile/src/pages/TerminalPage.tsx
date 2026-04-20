@@ -15,6 +15,8 @@ type VirtualKeyboardApi = {
   removeEventListener: (type: 'geometrychange', listener: EventListenerOrEventListenerObject) => void;
 };
 
+const IME_LAYOUT_THRESHOLD_PX = 96;
+
 interface TerminalPageProps {
   sessions: Session[];
   activeSession: Session | null;
@@ -28,10 +30,12 @@ interface TerminalPageProps {
   onTitleChange?: (title: string) => void;
   onResize?: (cols: number, rows: number) => void;
   onTerminalInput?: (data: string) => void;
+  onImagePaste?: (file: File) => Promise<void> | void;
   onBufferLinesChange?: (sessionId: string, lines: string[]) => void;
   quickActions: QuickAction[];
   onQuickActionInput?: (sequence: string) => void;
   onQuickActionsChange?: (actions: QuickAction[]) => void;
+  forceScrollToBottomNonce?: number;
 }
 
 export function TerminalPage({
@@ -47,14 +51,17 @@ export function TerminalPage({
   onTitleChange,
   onResize,
   onTerminalInput,
+  onImagePaste,
   onBufferLinesChange,
   quickActions,
   onQuickActionInput,
   onQuickActionsChange,
+  forceScrollToBottomNonce = 0,
 }: TerminalPageProps) {
   const isAndroid = Capacitor.getPlatform() === 'android';
   const [focusNonce, setFocusNonce] = useState(0);
   const [terminalFontSize, setTerminalFontSize] = useState(5);
+  const [terminalKeyboardRequested, setTerminalKeyboardRequested] = useState(false);
   const [viewportHeight, setViewportHeight] = useState(() =>
     typeof window !== 'undefined' ? window.visualViewport?.height || window.innerHeight : 0,
   );
@@ -81,7 +88,8 @@ export function TerminalPage({
   };
 
   const handleToggleKeyboard = async () => {
-    if (keyboardInset > 0) {
+    if (terminalKeyboardRequested || keyboardInset > 0) {
+      setTerminalKeyboardRequested(false);
       try {
         await Keyboard.hide();
       } catch (error) {
@@ -92,6 +100,7 @@ export function TerminalPage({
       return;
     }
 
+    setTerminalKeyboardRequested(true);
     focusTerminalInput();
     if (isAndroid) {
       window.setTimeout(focusTerminalInput, 32);
@@ -128,14 +137,18 @@ export function TerminalPage({
     syncViewportHeight();
     window.addEventListener('resize', syncViewportHeight);
     window.visualViewport?.addEventListener('resize', syncViewportHeight);
-    window.visualViewport?.addEventListener('scroll', syncViewportHeight);
 
     return () => {
       window.removeEventListener('resize', syncViewportHeight);
       window.visualViewport?.removeEventListener('resize', syncViewportHeight);
-      window.visualViewport?.removeEventListener('scroll', syncViewportHeight);
     };
   }, [keyboardInset]);
+
+  useEffect(() => {
+    setTerminalKeyboardRequested(false);
+    const input = document.querySelector('[data-active-terminal="true"] .wterm textarea[data-wterm-input="true"]') as HTMLTextAreaElement | null;
+    input?.blur();
+  }, [activeSession?.id]);
 
   useEffect(() => {
     let disposed = false;
@@ -147,6 +160,7 @@ export function TerminalPage({
     });
     const hideListenerPromise = Keyboard.addListener('keyboardDidHide', () => {
       if (!disposed) {
+        setTerminalKeyboardRequested(false);
         setKeyboardInset(0);
         setBaseViewportHeight((current) => Math.max(current, window.innerHeight, window.visualViewport?.height || 0));
       }
@@ -171,7 +185,8 @@ export function TerminalPage({
 
     virtualKeyboard.overlaysContent = true;
     const syncKeyboardInset = () => {
-      setKeyboardInset(Math.max(0, Math.round(virtualKeyboard.boundingRect?.height || 0)));
+      const nextInset = Math.max(0, Math.round(virtualKeyboard.boundingRect?.height || 0));
+      setKeyboardInset(nextInset);
     };
 
     syncKeyboardInset();
@@ -182,9 +197,11 @@ export function TerminalPage({
   }, []);
 
   const viewportInset = Math.max(0, Math.round(baseViewportHeight - viewportHeight));
-  const resolvedKeyboardInset = Math.max(keyboardInset, viewportInset);
+  const imeInset = Math.max(keyboardInset, viewportInset);
+  const keyboardLayoutActive = terminalKeyboardRequested && imeInset >= IME_LAYOUT_THRESHOLD_PX;
+  const resolvedKeyboardInset = keyboardLayoutActive ? imeInset : 0;
   const shellHeight = Math.max(0, baseViewportHeight);
-  const canvasHeight = Math.max(0, shellHeight - headerHeight - quickBarHeight);
+  const canvasHeight = Math.max(0, shellHeight - headerHeight - quickBarHeight - resolvedKeyboardInset);
 
   useEffect(() => {
     const headerNode = headerRef.current;
@@ -237,9 +254,8 @@ export function TerminalPage({
         style={{
           display: 'flex',
           flexDirection: 'column',
-          transform: resolvedKeyboardInset > 0 ? `translateY(-${resolvedKeyboardInset}px)` : 'translateY(0px)',
-          transition: 'transform 140ms ease-out',
-          willChange: 'transform',
+          height: `${Math.max(0, shellHeight - headerHeight)}px`,
+          minHeight: 0,
         }}
       >
         <TerminalCanvas
@@ -250,19 +266,22 @@ export function TerminalPage({
           onInput={onTerminalInput}
           onBufferLinesChange={onBufferLinesChange}
           focusNonce={focusNonce}
-          allowDomFocus={true}
+          allowDomFocus={terminalKeyboardRequested}
           domInputOffscreen={isAndroid}
           resumeNonce={resumeNonce}
           fontSize={terminalFontSize}
           onFontSizeChange={setTerminalFontSize}
           onSwipeSession={onSwipeSession}
+          forceScrollToBottomNonce={forceScrollToBottomNonce}
           heightPx={canvasHeight}
         />
         <div ref={quickBarRef}>
           <TerminalQuickBar
             quickActions={quickActions}
             onSendSequence={onQuickActionInput}
-            keyboardVisible={keyboardInset > 0}
+            onImagePaste={onImagePaste}
+            keyboardVisible={keyboardLayoutActive && keyboardInset > 0}
+            keyboardInsetPx={Math.max(keyboardInset, viewportInset)}
             onToggleKeyboard={handleToggleKeyboard}
             onQuickActionsChange={onQuickActionsChange}
           />

@@ -1,0 +1,19 @@
+{
+  "unauthorized": {
+    "kind": "error",
+    "code": "unauthorized",
+    "message": "Unauthorized bridge token"
+  },
+  "authorized": {
+    "kind": "sessions",
+    "sessions": [
+      "fin",
+      "novelmobile",
+      "rcc",
+      "rcc-server",
+      "rcc2",
+      "rcccore",
+      "wterm"
+    ]
+  }
+}

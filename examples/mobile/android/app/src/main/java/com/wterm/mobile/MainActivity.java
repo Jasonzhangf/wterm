@@ -2,6 +2,7 @@ package com.wterm.mobile;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.View;
 import com.getcapacitor.BridgeActivity;
 
@@ -10,11 +11,13 @@ import com.getcapacitor.BridgeActivity;
  * 包含后台服务启动/停止逻辑
  */
 public class MainActivity extends BridgeActivity {
+    private static final String TAG = "WTermMainActivity";
     
     @Override
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(ImeAnchorPlugin.class);
         super.onCreate(savedInstanceState);
+        Log.i(TAG, "onCreate()");
         if (getBridge() != null && getBridge().getWebView() != null) {
             getBridge().getWebView().setOverScrollMode(View.OVER_SCROLL_NEVER);
             getBridge().getWebView().setVerticalScrollBarEnabled(false);
@@ -28,6 +31,7 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onStop() {
         super.onStop();
+        Log.i(TAG, "onStop()");
         // 如果有活跃的 WebSocket 连接，启动后台服务保持连接
         startBackgroundService(1);
     }
@@ -38,12 +42,14 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onStart() {
         super.onStart();
+        Log.i(TAG, "onStart()");
         // 回到前台时可以停止通知，但保持服务运行以维持连接
     }
 
     @Override
     public void onResume() {
         super.onResume();
+        Log.i(TAG, "onResume()");
         if (getBridge() != null && getBridge().getWebView() != null) {
             getBridge().getWebView().onResume();
             getBridge().getWebView().resumeTimers();
@@ -53,6 +59,7 @@ public class MainActivity extends BridgeActivity {
 
     @Override
     public void onPause() {
+        Log.i(TAG, "onPause()");
         if (getBridge() != null && getBridge().getWebView() != null) {
             getBridge().getWebView().onPause();
             getBridge().getWebView().pauseTimers();

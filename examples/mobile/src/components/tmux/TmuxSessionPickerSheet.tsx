@@ -21,9 +21,6 @@ interface TmuxSessionPickerSheetProps {
 
 type DiscoveryState = 'idle' | 'loading' | 'done' | 'error';
 
-const AUTO_REFRESH_MS = 5000;
-const INPUT_DEBOUNCE_MS = 450;
-
 function normalizeTarget(target?: Partial<BridgeTarget> | null): BridgeTarget {
   return {
     bridgeHost: target?.bridgeHost?.trim() || '',
@@ -79,7 +76,6 @@ export function TmuxSessionPickerSheet({
   const [newSessionName, setNewSessionName] = useState('');
   const [busyAction, setBusyAction] = useState<string | null>(null);
   const [lastRefreshedAt, setLastRefreshedAt] = useState<number | null>(null);
-  const [refreshRevision, setRefreshRevision] = useState(0);
   const [clockTick, setClockTick] = useState(0);
 
   useEffect(() => {
@@ -89,6 +85,10 @@ export function TmuxSessionPickerSheet({
     setSelectedTarget(normalizeTarget(initialTarget));
     setSelectedSessions([]);
     setNewSessionName('');
+    setAvailableSessions([]);
+    setDiscoveryState('idle');
+    setErrorMessage('');
+    setLastRefreshedAt(null);
   }, [initialTarget, open]);
 
   useEffect(() => {
@@ -103,67 +103,12 @@ export function TmuxSessionPickerSheet({
     if (!open) {
       return;
     }
-
-    const bridgeHost = selectedTarget.bridgeHost.trim();
-    if (!bridgeHost) {
-      setAvailableSessions([]);
-      setSelectedSessions([]);
-      setDiscoveryState('idle');
-      setErrorMessage('');
-      setLastRefreshedAt(null);
-      return;
-    }
-
-    let cancelled = false;
-    let intervalId: number | null = null;
-    let debounceId: number | null = null;
-
-    const refreshSessions = async (reason: 'initial' | 'poll') => {
-      if (cancelled) {
-        return;
-      }
-      setDiscoveryState('loading');
-      if (reason === 'initial') {
-        setErrorMessage('');
-      }
-      try {
-        const sessions = await fetchTmuxSessions(selectedTarget);
-        if (cancelled) {
-          return;
-        }
-        setAvailableSessions(sessions);
-        setSelectedSessions((current) => current.filter((item) => sessions.includes(item)));
-        setDiscoveryState('done');
-        setErrorMessage('');
-        setLastRefreshedAt(Date.now());
-      } catch (error) {
-        if (cancelled) {
-          return;
-        }
-        setAvailableSessions([]);
-        setSelectedSessions([]);
-        setDiscoveryState('error');
-        setErrorMessage(error instanceof Error ? error.message : String(error));
-      }
-    };
-
-    debounceId = window.setTimeout(() => {
-      refreshSessions('initial');
-      intervalId = window.setInterval(() => {
-        refreshSessions('poll');
-      }, AUTO_REFRESH_MS);
-    }, INPUT_DEBOUNCE_MS);
-
-    return () => {
-      cancelled = true;
-      if (debounceId !== null) {
-        window.clearTimeout(debounceId);
-      }
-      if (intervalId !== null) {
-        window.clearInterval(intervalId);
-      }
-    };
-  }, [open, refreshRevision, selectedTarget.authToken, selectedTarget.bridgeHost, selectedTarget.bridgePort]);
+    setAvailableSessions([]);
+    setSelectedSessions([]);
+    setDiscoveryState('idle');
+    setErrorMessage('');
+    setLastRefreshedAt(null);
+  }, [open, selectedTarget.authToken, selectedTarget.bridgeHost, selectedTarget.bridgePort]);
 
   const historyHosts = useMemo(() => hosts.slice(0, 10), [hosts]);
   const sortedServers = useMemo(() => sortBridgeServers(servers), [servers]);
@@ -172,8 +117,44 @@ export function TmuxSessionPickerSheet({
     discoveryState === 'done' ? mobileTheme.colors.accent : discoveryState === 'error' ? mobileTheme.colors.danger : '#f2b94b';
   void clockTick;
 
-  const handleRefreshNow = () => {
-    setRefreshRevision((value) => value + 1);
+  const handleRefreshNow = async () => {
+    const bridgeHost = selectedTarget.bridgeHost.trim();
+    const authToken = selectedTarget.authToken?.trim() || '';
+
+    if (!bridgeHost) {
+      setAvailableSessions([]);
+      setSelectedSessions([]);
+      setDiscoveryState('idle');
+      setErrorMessage('先输入 Tailscale IP / bridge host，再点击 Connect。');
+      setLastRefreshedAt(null);
+      return;
+    }
+
+    if (!authToken) {
+      setAvailableSessions([]);
+      setSelectedSessions([]);
+      setDiscoveryState('idle');
+      setErrorMessage('先填写 bridge auth token，再点击 Connect。');
+      setLastRefreshedAt(null);
+      return;
+    }
+
+    setDiscoveryState('loading');
+    setErrorMessage('');
+    try {
+      const sessions = await fetchTmuxSessions(selectedTarget);
+      setAvailableSessions(sessions);
+      setSelectedSessions((current) => current.filter((item) => sessions.includes(item)));
+      setDiscoveryState('done');
+      setErrorMessage('');
+      setLastRefreshedAt(Date.now());
+    } catch (error) {
+      setAvailableSessions([]);
+      setSelectedSessions([]);
+      setDiscoveryState('error');
+      setErrorMessage(error instanceof Error ? error.message : String(error));
+      setLastRefreshedAt(null);
+    }
   };
 
   const handleCreateSession = async () => {
@@ -191,7 +172,7 @@ export function TmuxSessionPickerSheet({
     try {
       await createTmuxSession(selectedTarget, sessionName);
       setNewSessionName('');
-      handleRefreshNow();
+      await handleRefreshNow();
     } catch (error) {
       alert(error instanceof Error ? error.message : String(error));
     } finally {
@@ -209,7 +190,7 @@ export function TmuxSessionPickerSheet({
     try {
       await renameTmuxSession(selectedTarget, sessionName, nextSessionName);
       setSelectedSessions((current) => current.map((item) => (item === sessionName ? nextSessionName : item)));
-      handleRefreshNow();
+      await handleRefreshNow();
     } catch (error) {
       alert(error instanceof Error ? error.message : String(error));
     } finally {
@@ -227,7 +208,7 @@ export function TmuxSessionPickerSheet({
     try {
       await killTmuxSession(selectedTarget, sessionName);
       setSelectedSessions((current) => current.filter((item) => item !== sessionName));
-      handleRefreshNow();
+      await handleRefreshNow();
     } catch (error) {
       alert(error instanceof Error ? error.message : String(error));
     } finally {
@@ -311,7 +292,7 @@ export function TmuxSessionPickerSheet({
             gap: '12px',
           }}
         >
-          <SectionTitle title="Target" subtitle="支持手动输入 Tailscale IP/域名；输入后自动测试连通并刷新 tmux sessions。" />
+          <SectionTitle title="Target" subtitle="支持手动输入 Tailscale IP/域名；填写完成后显式点击 Connect，才会测试连通并刷新 tmux sessions。" />
           <input
             value={selectedTarget.bridgeHost}
             onChange={(event) => setSelectedTarget((current) => ({ ...current, bridgeHost: event.target.value }))}
@@ -391,27 +372,46 @@ export function TmuxSessionPickerSheet({
                 {selectedTarget.authToken ? ' · Auth on' : ' · No auth'}
               </div>
               <div style={{ fontSize: '11px', color: mobileTheme.colors.lightMuted, lineHeight: 1.5 }}>
-                {discoveryState === 'done' && `Last refreshed ${formatRefreshAge(lastRefreshedAt)} (${formatRefreshClock(lastRefreshedAt)}) · Auto refresh ${AUTO_REFRESH_MS / 1000}s`}
+                {discoveryState === 'done' && `Last refreshed ${formatRefreshAge(lastRefreshedAt)} (${formatRefreshClock(lastRefreshedAt)})`}
+                {discoveryState === 'idle' && errorMessage}
                 {discoveryState === 'error' && errorMessage}
-                {discoveryState === 'loading' && '列表刷新完成前，不要把下面的 tmux 视为最新。'}
+                {discoveryState === 'loading' && '连接完成前，不要把下面的 tmux 视为最新。'}
               </div>
             </div>
-            <button
-              onClick={handleRefreshNow}
-              style={{
-                minWidth: '72px',
-                height: '38px',
-                border: 'none',
-                borderRadius: '12px',
-                backgroundColor: '#ffffff',
-                color: mobileTheme.colors.lightText,
-                fontWeight: 700,
-                boxShadow: mobileTheme.shadow.soft,
-                flexShrink: 0,
-              }}
-            >
-              Refresh
-            </button>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 }}>
+              <button
+                onClick={() => void handleRefreshNow()}
+                style={{
+                  minWidth: '84px',
+                  height: '38px',
+                  border: 'none',
+                  borderRadius: '12px',
+                  backgroundColor: mobileTheme.colors.shell,
+                  color: '#ffffff',
+                  fontWeight: 800,
+                  boxShadow: mobileTheme.shadow.soft,
+                }}
+              >
+                {discoveryState === 'done' ? 'Reconnect' : 'Connect'}
+              </button>
+              {discoveryState === 'done' && (
+                <button
+                  onClick={() => void handleRefreshNow()}
+                  style={{
+                    minWidth: '72px',
+                    height: '38px',
+                    border: 'none',
+                    borderRadius: '12px',
+                    backgroundColor: '#ffffff',
+                    color: mobileTheme.colors.lightText,
+                    fontWeight: 700,
+                    boxShadow: mobileTheme.shadow.soft,
+                  }}
+                >
+                  Refresh
+                </button>
+              )}
+            </div>
           </div>
 
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px' }}>
@@ -503,7 +503,7 @@ export function TmuxSessionPickerSheet({
             gap: '14px',
           }}
         >
-          <SectionTitle title="Tmux Sessions" subtitle="有明确勾选框；先勾选，再点击批量打开。状态栏显示的是自动轮询后的实时性。" />
+          <SectionTitle title="Tmux Sessions" subtitle="有明确勾选框；先点 Connect，再勾选并批量打开。这里不再自动刷新。" />
 
           <div style={{ fontSize: '13px', color: mobileTheme.colors.lightMuted }}>
             {!selectedTarget.bridgeHost && '先输入 Tailscale IP 或选择一个服务器'}

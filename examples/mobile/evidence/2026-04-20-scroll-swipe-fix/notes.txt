@@ -1,0 +1,2 @@
+device=100.127.23.27:41813
+apk=examples/mobile/android/app/build/outputs/apk/debug/app-debug.apk

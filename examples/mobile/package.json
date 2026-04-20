@@ -14,6 +14,9 @@
     "daemon:start": "./scripts/start-tmux-daemon.sh",
     "daemon:status": "./scripts/status-tmux-daemon.sh",
     "daemon:stop": "./scripts/stop-tmux-daemon.sh",
+    "daemon:install-global": "bash ./scripts/install-global-daemon-cli.sh",
+    "daemon:install-service": "bash ./scripts/wterm-mobile-daemon.sh install-service",
+    "daemon:service-status": "bash ./scripts/wterm-mobile-daemon.sh service-status",
     "sync:android": "npx cap sync android",
     "run:android": "npx cap run android",
     "build:android": "./scripts/build-android-debug.sh"

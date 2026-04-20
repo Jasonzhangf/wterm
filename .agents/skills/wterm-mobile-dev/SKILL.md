@@ -89,11 +89,18 @@ description: "wterm-mobile Android 终端应用开发工作流 - 基于 Capacito
 - `bridgePort` / daemon 端口 / daemon tmux session 名必须共用同一配置真源；不要在 UI、server、shell script、文案里散落硬编码
 - daemon restart/status 只证明 tmux session 存在，不等于 socket 已 ready；验证时至少补一次端口监听检查或真实 WebSocket probe
 - terminal 排版真源在 daemon / tmux；client 只上报 viewport(`cols / rows`) 并渲染镜像，不能在 keyboard 显隐 / pinch / rotate 时自行 replay buffer
+- `wterm daemon start/restart/install-service` 不能只看 launchd loaded；必须至少等到 daemon 端口真正监听，再允许回报 ready，避免手机首连撞启动窗口
+- websocket bridge 必须做双向 heartbeat：client 需要 `pong timeout -> close -> reconnect`，server 需要 protocol ping/pong 回收僵尸 socket；不能让失联 tab 长时间占住 session
 - scrollback 若通过 DOM prepend/trim 历史行，client 在“未贴底”时必须保 scrollTop 锚点；否则持续输出后回滚会像 buffer 丢失
+- terminal 单指手势要先做 axis lock：竖向滚动在“确认纵向手势的那一刻”重取 `startScrollTop`，横向手势再切 tab；否则会出现“不是从当前底部开始滚”的跳变
+- 多 tab terminal 在 hidden → active 切换时，不能拿 hidden 期间最后一次 `bufferUpdateKind` 去重算滚动锚点；inactive tab 应冻结 scroll/layout 推导，切回后只按“贴底/保留原 scrollTop”恢复
 - mobile 光标不要额外开本地 blink 动画；只消费 bridge/buffer 的 cursor 位置，避免字体/viewport 变化后出现视觉错位
 - 若要让 mobile 光标忠实镜像 tmux，`CellData` 真源必须包含 `width(0/1/2)`：client 只能按远程 cell 宽度/continuation 渲染 cursor，不能再按本地字符宽度猜位置
 - 多 tab terminal 不允许只保留一个 active TerminalView 再靠 `outputHistory` replay；每个 session 必须常驻自己的 terminal 实例和本地 buffer
 - terminal 持久化缓存不允许只拼 raw output chunk；应从本地 terminal buffer 抽取按行 snapshot（scrollback + visible rows）后再持久化
+- daemon 的 `sendInitialSnapshot()` 不能让 `tmux capture-pane` 异常冒泡到进程级；最多只允许日志告警 + fallback snapshot
+- daemon 的 buffer 真源必须按 **tmux session mirror** 维护：一个 websocket/tab 只是客户端，不得拥有自己的 authoritative buffer；客户端 detach/reattach 不能重建 session 镜像
+- 悬浮球快捷菜单的语义是“文本 snippet 注入”；方向键 / Esc / Tab / Backspace 属于常驻快捷栏，不要和自定义 snippet 共用同一概念模型
 
 ---
 
@@ -104,7 +111,7 @@ description: "wterm-mobile Android 终端应用开发工作流 - 基于 Capacito
 - terminal 顶部 `+` 的长按必须复用同一个 session picker，用于 quick new tab；普通点击再回 Connections
 
 ### 2.12 Bridge Auth 规则
-- daemon / websocket bridge 必须支持共享 token 鉴权；server 真源为 `WTERM_MOBILE_AUTH_TOKEN`
+- daemon / websocket bridge 必须支持共享 token 鉴权；server 真源优先为 `~/.wterm/config.json -> mobile.daemon.authToken`，`WTERM_MOBILE_AUTH_TOKEN` 只作为显式 override
 - client 的 remembered server / host / picker target 都要携带 `authToken`，并在 websocket 连接阶段透传
 - 验证时必须补一条“无 token 失败 / 正确 token 成功”的证据
 
@@ -560,6 +567,16 @@ examples/mobile/
 - **适用场景**: 终端快捷键、特殊字符、自定义组合键验证
 - **动作**: autoCommand 进入 `cat -v`，然后点击方向键 / Esc / 自定义快捷键
 - **验收**: 终端必须直接显示 `^[[A`、`^[`、`^A` 或自定义文本，证明字节序列真实进入 tmux
+
+### 模式: Tab 跟手切换分层
+- **适用场景**: 多 tab 终端左右滑动切换
+- **动作**: `TerminalView` 只做 axis lock 与横向手势 delta 上报；`TerminalCanvas` 统一负责相邻 tab 预览、跟手位移、半屏阈值、回弹/完成动画与最终切 tab
+- **反模式**: 在单个 terminal view 内直接切 tab，会把手势判定、scroll 锚点和切换时序耦死，容易回归“瞬切/错位/滚动锚点跳变”
+
+### 模式: 移动端发热先看 CPU/IO 真源
+- **触发信号**: 手机明显发热，但网络流量不大
+- **动作**: 先抓 `adb shell dumpsys cpuinfo`、`top -H -p <pid>`、`dumpsys gfxinfo`；重点看 `Chrome_IOThread` / `RenderThread` / `Slow issue draw commands`
+- **高频真源**: 1) server 端空刷 viewport（例如把 `cursor.visible` 当变化条件导致每 96ms 发包） 2) client 端每帧 `localStorage.setItem(JSON.stringify(buffer/snapshot))` 3) 全量 scrollback DOM + 常驻 blur
 
 ---
 

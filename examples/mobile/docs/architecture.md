@@ -35,6 +35,7 @@
 
 - `New connection` 先进入 session picker，而不是直接空白表单
 - 顶部先选目标 server，或手动输入 Tailscale IP / tailnet 域名
+- server 输入后不自动探测；必须由用户显式点击 `Connect / Refresh`
 - 列表顺序：历史连接优先、当前 tmux sessions 次之、最后才是 clean session/custom form
 - tmux 列表支持 create / rename / kill / multi-select
 - Terminal 顶部 `+` 长按也复用同一个 picker，直接用于 quick new tab
@@ -56,7 +57,8 @@
 
 - 顶部连接栏：返回、当前连接胶囊、加号新建
 - 中部终端区：终端输出主画布
-- 底部快捷栏：方向键、回车、键盘切换
+- 底部快捷栏：方向键、回车、键盘切换、图片按钮
+- 悬浮球快捷菜单：点击展开文本快捷输入列表，支持直接注入保存好的字符串、+添加、排序、编辑修改
 - 扩展输入层：ESC/TAB/CTRL/ALT/符号/编辑/更多/命令输入条
 
 ## UI ownership
@@ -83,6 +85,20 @@ operation -> event -> projection
 - Storage 只管持久化，不管业务决策
 - Session/Transport 只管连接与协议转换
 - Server 只管本地 tmux 真源
+
+## 图片传送链路
+
+```text
+mobile file picker -> websocket paste-image -> daemon temp file
+-> sips normalize to png -> macOS clipboard -> tmux input Ctrl+V
+```
+
+规则：
+
+- client 只负责选择本地图像并上传原始字节，不自行裁剪语义
+- server 负责解码/格式统一（当前统一转成 PNG）
+- 剪贴板真源在本地 Mac/PC daemon，不在 mobile client
+- `Ctrl+V` 发送给当前 active tmux 会话，不广播给其他 tabs
 
 ## Terminal viewport / buffer 规则
 
@@ -131,12 +147,17 @@ operation -> event -> projection
 - 不能再把 `bridgeHost` 和 `sessionName` 混在一个字段里
 - UI 上任何“当前连接”展示都必须能恢复为 `server + session` 组合
 - Server 进程启动方式也要有唯一入口：本地后台 daemon CLI，监听端口由统一配置决定（当前 `3333`）
+- daemon 的 host / port / auth token 真源在 `~/.wterm/config.json -> mobile.daemon`
+- client 侧按服务器维度记住 `bridgeHost + bridgePort + authToken`，并在 picker / connection form / reconnect 时复用
+- 连通性探测必须显式触发；未填写 token 时禁止自动探测 / 自动重试 tmux 列表
+- websocket 会话采用双向保活：client 负责 app-level `ping + pong timeout`，server 负责 ws protocol heartbeat；任一侧失联后都要自动 close 并进入 host 级串行指数回退重连
+- `sendInitialSnapshot()` 中任何 `tmux capture-pane` 失败都只能降级为 bridge snapshot；不允许因为初始滚动缓冲获取失败而让 daemon 进程退出
 
 ## 当前实现与目标差距
 
 - 当前是“主机列表页 + 顶部按钮”，目标是“Connections 连接中心”
 - 当前缺少独立的 Connection Properties 结构页
-- 当前终端页缺少稳定的移动端快捷输入层
+- 当前终端页的悬浮菜单语义必须是“文本 snippet 注入”，不能再把它和方向键 / Esc 这类快捷键组合混用
 - 当前新增主机入口位于状态栏危险区域，目标是安全区内可点
 - 当前页面结构偏网页，目标是移动端终端应用结构
 

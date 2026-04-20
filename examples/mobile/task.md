@@ -65,5 +65,6 @@
 - 2026-04-19 连接模型已开始显式拆分为 `bridgeHost / bridgePort / sessionName`，用于区分 server 与 tmux session
 - 2026-04-19 新要求冻结：服务器启动入口统一为本地后台 daemon CLI，默认端口由统一配置决定（当前 `3333`）
 - 2026-04-19 已建立 `src/lib/mobile-config.ts` 作为 bridge/daemon 端口真源；server、UI、tests、shell script 共用该配置
+- 2026-04-19 已完成 daemon per-session mirror 重构并做 ws smoke 验证：`wterm-verify-a` / `wterm-verify-b` 两个 tmux session 可分别取回 scrollback，A session 重连后可继续看到后续输出
 - 2026-04-19 新规则开始落地：New connection 先进入统一 session picker，优先显示历史连接 + 当前 tmux sessions，并支持 create/rename/kill；terminal 顶部 + 长按进入 quick-tab picker
 - 当前剩余 blocker：设备安装更新包时被系统拒绝，需要 Jason 在手机上确认安装权限后再做 APK 真机回归

@@ -1,0 +1,10 @@
+[2026-04-19T11:20:35.614Z] wterm-mobile tmux bridge listening on ws://127.0.0.1:38433
+  - tmux binary: tmux
+  - default session: wterm-mobile
+  - active logs: /tmp/wterm-mobile-auth-config-44sg6a/.wterm-mobile/logs
+  - auth: enabled (config)
+  - config: ~/.wterm/config.json
+  - terminal cache lines: 3456
+[2026-04-19T11:20:35.740Z] unauthorized websocket from 127.0.0.1
+[2026-04-19T11:20:35.743Z] session 5a4c16ae-29e5-4426-b295-0d727923fb7c created
+[2026-04-19T11:20:35.750Z] session 5a4c16ae-29e5-4426-b295-0d727923fb7c websocket closed

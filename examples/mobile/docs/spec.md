@@ -10,6 +10,8 @@
 - tmux 会话：多 Tab、切换、关闭、重连
 - 终端渲染：接入 `@wterm/react`
 - 移动端增强输入：快捷键条、方向键、键盘切换、必要时命令输入条
+- 悬浮球快捷菜单：展开后显示**文本快捷输入**列表，支持点击注入保存好的字符串、+添加、排序、编辑
+- 图片传送：从手机本地选择图片，传到本地 daemon，写入服务器剪贴板，并向当前会话发送 `Ctrl+V`
 - 后台能力：保活、通知、后续 WebDAV 同步
 
 ## 连接模型
@@ -47,10 +49,12 @@
 1. 打开应用
 2. 进入 `Connections`
 3. 点击新增主机
-4. 填写主机信息
-5. 保存主机
-6. 看到新连接卡片
-7. 点击连接进入终端
+4. 在 session picker 输入/选择 `bridgeHost + token`
+5. 手动点击 `Connect`
+6. 选择 tmux session 或进入完整表单
+7. 保存主机
+8. 看到新连接卡片
+9. 点击连接进入终端
 
 ### 主路径 C：终端操作
 
@@ -58,7 +62,9 @@
 2. 顶部看到当前连接胶囊栏 / Tab
 3. 底部看到快捷操作栏
 4. 切换系统键盘 / 扩展快捷键盘
-5. 发送方向键 / 回车 / 控制键
+5. 点击悬浮球展开快捷输入列表，选择一条保存好的字符串直接注入，或进入编辑修改
+6. 发送方向键 / 回车 / 控制键
+7. 点击图片按钮，选择本地图像，发到当前会话
 
 ## 视觉与交互参考冻结
 
@@ -122,3 +128,11 @@
 - Connections 列表页新增入口位于安全区内的浮动按钮
 - live session/tab/header 中必须能看出当前 `server + session` 组合
 - 服务器端必须能通过单一 daemon CLI 在本地后台启动，默认监听端口由统一配置决定（当前为 `3333`）
+- 全局 daemon CLI 入口为 `wterm daemon ...`，并支持 `start / stop / restart / status / install-service / uninstall-service / service-status`
+- `wterm daemon start / restart / install-service` 必须等待 daemon 端口真正 ready，再回报成功；不能只以 launchd 已加载为准
+- websocket bridge 必须做双向保活：client 定时 ping 并校验 pong 超时，server 也要做 ws heartbeat；任一侧丢心跳后都应自动回收并进入重连，不允许死连接长期占住 session
+- daemon 初始快照失败时不能崩进程；`capture-pane` 失败只允许降级快照，不允许把整个 bridge 打挂
+- daemon 鉴权真源必须落到 `~/.wterm/config.json`；至少支持 `mobile.daemon.authToken`
+- client 必须按服务器维度记住鉴权配置：`bridgeHost + bridgePort + authToken`
+- 终端快捷栏必须支持图片按钮；选图后 daemon 需把图片解码/转成 PNG 写入本机剪贴板，并给当前 tmux 会话发送 `Ctrl+V`
+- Session picker / Connection Properties 必须提供显式 `Connect / Refresh` 按钮，不能在输入 host/token 时自动探测 tmux

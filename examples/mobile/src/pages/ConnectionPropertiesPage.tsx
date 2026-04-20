@@ -50,40 +50,15 @@ export function ConnectionPropertiesPage({ host, draft, bridgeSettings, onSave, 
   useEffect(() => {
     setForm(buildInitialState(host, draft, bridgeSettings));
     setTagInput('');
+    setAvailableSessions([]);
+    setSessionDiscoveryState('idle');
+    setSessionDiscoveryError('');
   }, [host, draft, bridgeSettings]);
 
   useEffect(() => {
-    const bridgeHost = form.bridgeHost.trim();
-    if (!bridgeHost) {
-      setAvailableSessions([]);
-      setSessionDiscoveryState('idle');
-      setSessionDiscoveryError('');
-      return;
-    }
-
-    let cancelled = false;
-    setSessionDiscoveryState('loading');
+    setAvailableSessions([]);
+    setSessionDiscoveryState('idle');
     setSessionDiscoveryError('');
-
-    fetchTmuxSessions({ bridgeHost, bridgePort: form.bridgePort, authToken: form.authToken })
-      .then((sessions) => {
-        if (cancelled) return;
-        setAvailableSessions(sessions);
-        setSessionDiscoveryState('done');
-        if (!form.sessionName.trim() && sessions.length === 1) {
-          setForm((current) => ({ ...current, sessionName: sessions[0] }));
-        }
-      })
-      .catch((error) => {
-        if (cancelled) return;
-        setAvailableSessions([]);
-        setSessionDiscoveryState('error');
-        setSessionDiscoveryError(error instanceof Error ? error.message : String(error));
-      });
-
-    return () => {
-      cancelled = true;
-    };
   }, [form.bridgeHost, form.bridgePort, form.authToken]);
 
   const pageTitle = useMemo(() => (host ? 'Edit Connection' : 'New Connection'), [host]);
@@ -116,6 +91,40 @@ export function ConnectionPropertiesPage({ host, draft, bridgeSettings, onSave, 
       pinned: form.pinned,
       lastConnected: host?.lastConnected ?? draft?.lastConnected,
     });
+  };
+
+  const handleDiscoverSessions = async () => {
+    const bridgeHost = form.bridgeHost.trim();
+    const authToken = form.authToken.trim();
+
+    if (!bridgeHost) {
+      setAvailableSessions([]);
+      setSessionDiscoveryState('idle');
+      setSessionDiscoveryError('先填写 bridge host，再点击 Connect。');
+      return;
+    }
+
+    if (!authToken) {
+      setAvailableSessions([]);
+      setSessionDiscoveryState('idle');
+      setSessionDiscoveryError('先填写 auth token，再点击 Connect。');
+      return;
+    }
+
+    setSessionDiscoveryState('loading');
+    setSessionDiscoveryError('');
+    try {
+      const sessions = await fetchTmuxSessions({ bridgeHost, bridgePort: form.bridgePort, authToken: form.authToken });
+      setAvailableSessions(sessions);
+      setSessionDiscoveryState('done');
+      if (!form.sessionName.trim() && sessions.length === 1) {
+        setForm((current) => ({ ...current, sessionName: sessions[0] }));
+      }
+    } catch (error) {
+      setAvailableSessions([]);
+      setSessionDiscoveryState('error');
+      setSessionDiscoveryError(error instanceof Error ? error.message : String(error));
+    }
   };
 
   return (
@@ -255,10 +264,28 @@ export function ConnectionPropertiesPage({ host, draft, bridgeSettings, onSave, 
 
         <ConnectionSection
           title="Detected Tmux Sessions"
-          description="进入完整编辑页后，仍然可以继续切换当前 bridge 上的 tmux session。"
+          description="填写好 host + token 后，显式点 Connect / Refresh 才会拉 tmux session。"
         >
+          <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: '12px' }}>
+            <button
+              onClick={() => void handleDiscoverSessions()}
+              style={{
+                minWidth: '132px',
+                minHeight: '42px',
+                borderRadius: '14px',
+                border: 'none',
+                backgroundColor: mobileTheme.colors.shell,
+                color: '#ffffff',
+                fontWeight: 800,
+                cursor: 'pointer',
+                boxShadow: mobileTheme.shadow.soft,
+              }}
+            >
+              {sessionDiscoveryState === 'done' ? 'Refresh Sessions' : 'Connect'}
+            </button>
+          </div>
           <div style={{ color: mobileTheme.colors.lightMuted, lineHeight: 1.6 }}>
-            {sessionDiscoveryState === 'idle' && 'Fill or select a bridge server first.'}
+            {sessionDiscoveryState === 'idle' && (sessionDiscoveryError || 'Fill bridge host + token, then tap Connect.')}
             {sessionDiscoveryState === 'loading' && 'Loading tmux sessions...'}
             {sessionDiscoveryState === 'error' && `Failed to load tmux sessions: ${sessionDiscoveryError}`}
             {sessionDiscoveryState === 'done' && availableSessions.length === 0 && 'No existing tmux session on this server yet.'}

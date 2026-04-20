@@ -1,14 +1,13 @@
 import { useMemo, useState } from 'react';
 import {
   buildDaemonStartCommand,
-  formatBridgeTarget,
   getDefaultBridgeServer,
   removeBridgeServer,
   setDefaultBridgeServer,
   sortBridgeServers,
   type BridgeSettings,
 } from '../lib/bridge-settings';
-import { DEFAULT_BRIDGE_PORT } from '../lib/mobile-config';
+import { WTERM_CONFIG_DISPLAY_PATH } from '../lib/mobile-config';
 import { mobileTheme } from '../lib/mobile-ui';
 import { formatTargetBadge } from '../lib/network-target';
 
@@ -46,7 +45,6 @@ function sectionStyle() {
 export function SettingsPage({ settings, onSave, onBack }: SettingsPageProps) {
   const [draft, setDraft] = useState({ ...settings, servers: sortBridgeServers(settings.servers) });
   const daemonCommand = useMemo(() => buildDaemonStartCommand(draft), [draft]);
-  const targetSummary = useMemo(() => formatBridgeTarget(draft), [draft]);
   const defaultServer = useMemo(() => getDefaultBridgeServer(draft), [draft]);
 
   return (
@@ -94,7 +92,7 @@ export function SettingsPage({ settings, onSave, onBack }: SettingsPageProps) {
         <div style={{ flex: 1 }}>
           <div style={{ fontSize: '20px', fontWeight: 800 }}>Settings</div>
           <div style={{ marginTop: '4px', fontSize: '13px', color: mobileTheme.colors.lightMuted }}>
-            Tailscale IP priority + daemon auth token.
+            Global cache + daemon help.
           </div>
         </div>
         <button
@@ -117,44 +115,9 @@ export function SettingsPage({ settings, onSave, onBack }: SettingsPageProps) {
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', padding: '18px 18px 32px' }}>
         <div style={sectionStyle()}>
-          <div style={{ fontSize: '24px', fontWeight: 800 }}>Client Target</div>
+          <div style={{ fontSize: '24px', fontWeight: 800 }}>Terminal Cache</div>
           <div style={{ color: mobileTheme.colors.lightMuted, lineHeight: 1.6 }}>
-            New connections will default to this bridge target. Current target: {targetSummary}
-          </div>
-
-          <div>
-            <div style={{ marginBottom: '8px', fontSize: '14px', fontWeight: 700 }}>Target Tailscale IP / Host</div>
-            <input
-              value={draft.targetHost}
-              onChange={(event) => setDraft((current) => ({ ...current, targetHost: event.target.value }))}
-              placeholder="例如：100.127.23.27"
-              style={inputStyle()}
-            />
-          </div>
-
-          <div>
-            <div style={{ marginBottom: '8px', fontSize: '14px', fontWeight: 700 }}>Bridge Port</div>
-            <input
-              type="number"
-              value={draft.targetPort}
-              onChange={(event) =>
-                setDraft((current) => ({
-                  ...current,
-                  targetPort: Number.parseInt(event.target.value, 10) || DEFAULT_BRIDGE_PORT,
-                }))
-              }
-              style={inputStyle()}
-            />
-          </div>
-
-          <div>
-            <div style={{ marginBottom: '8px', fontSize: '14px', fontWeight: 700 }}>Bridge Auth Token</div>
-            <input
-              value={draft.targetAuthToken || ''}
-              onChange={(event) => setDraft((current) => ({ ...current, targetAuthToken: event.target.value }))}
-              placeholder="连接 daemon 时附带的共享 token"
-              style={inputStyle()}
-            />
+            Cache lines are global. Per-server IP / port / auth token should only be edited in connection/session picker, not here.
           </div>
 
           <div>
@@ -176,7 +139,7 @@ export function SettingsPage({ settings, onSave, onBack }: SettingsPageProps) {
         <div style={sectionStyle()}>
           <div style={{ fontSize: '24px', fontWeight: 800 }}>Server Daemon</div>
           <div style={{ color: mobileTheme.colors.lightMuted, lineHeight: 1.6 }}>
-            Daemon must start with the same token. If you use Tailscale IP, keep this target/token pair remembered so the picker can re-query tmux sessions automatically.
+            Daemon auth only comes from {WTERM_CONFIG_DISPLAY_PATH}. If that file does not exist, bridge auth is disabled.
           </div>
 
           <div
@@ -198,14 +161,40 @@ export function SettingsPage({ settings, onSave, onBack }: SettingsPageProps) {
             Server entry:
             <br />- `pnpm --filter @wterm/mobile daemon start|status|stop|restart`
             <br />- `examples/mobile/scripts/wterm-mobile-daemon.sh`
-            <br />- auth token comes from `WTERM_MOBILE_AUTH_TOKEN`
+            <br />- auth token / host / port come from `{WTERM_CONFIG_DISPLAY_PATH}`
+            <br />- optional env override: `WTERM_MOBILE_AUTH_TOKEN=... pnpm --filter @wterm/mobile daemon start`
+          </div>
+
+          <div
+            style={{
+              borderRadius: '20px',
+              padding: '16px',
+              backgroundColor: '#f6f8fb',
+              color: mobileTheme.colors.lightText,
+              fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace',
+              fontSize: '13px',
+              lineHeight: 1.6,
+              whiteSpace: 'pre-wrap',
+              wordBreak: 'break-word',
+            }}
+          >
+{`{
+  "mobile": {
+    "daemon": {
+      "host": "0.0.0.0",
+      "port": 3333,
+      "authToken": "replace-with-your-token",
+      "terminalCacheLines": 3000
+    }
+  }
+}`}
           </div>
         </div>
 
         <div style={sectionStyle()}>
           <div style={{ fontSize: '24px', fontWeight: 800 }}>Remembered Servers</div>
           <div style={{ color: mobileTheme.colors.lightMuted, lineHeight: 1.6 }}>
-            Tailscale targets are sorted first. Saving a connection or opening sessions from the picker will remember the latest IP + token pair.
+            These are remembered from connection/session picker. Tap one to set the default target; edit host/port/token in connection/session picker instead of Settings.
           </div>
 
           {draft.servers.length === 0 ? (

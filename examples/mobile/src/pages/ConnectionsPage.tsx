@@ -1,21 +1,20 @@
+import { useMemo, useState } from 'react';
 import { ConnectionCard } from '../components/connections/ConnectionCard';
 import { ConnectionFab } from '../components/connections/ConnectionFab';
 import { ConnectionsBottomNav } from '../components/connections/ConnectionsBottomNav';
 import { ConnectionsHeader } from '../components/connections/ConnectionsHeader';
-import { formatBridgeEndpoint, getResolvedSessionName, getSessionConnectionLabel } from '../lib/connection-target';
+import { formatBridgeEndpoint, getResolvedSessionName } from '../lib/connection-target';
 import { mobileTheme } from '../lib/mobile-ui';
-import type { Host, Session, SessionGroupHistory, SessionHistoryEntry } from '../lib/types';
+import type { Host, Session, SessionGroupHistory } from '../lib/types';
 
 interface ConnectionsPageProps {
   hosts: Host[];
   sessions: Session[];
-  sessionHistory: SessionHistoryEntry[];
   sessionGroups: SessionGroupHistory[];
   onConnect: (host: Host) => void;
   onResumeSession: (sessionId: string) => void;
-  onRestoreHistorySession: (entry: SessionHistoryEntry) => void;
   onRestoreSessionGroup: (group: SessionGroupHistory) => void;
-  onCloseSession: (sessionId: string) => void;
+  onOpenGroupSession: (group: SessionGroupHistory, sessionName: string) => void;
   onEdit: (host: Host) => void;
   onDelete: (host: Host) => void;
   onAddNew: () => void;
@@ -36,18 +35,48 @@ function formatRelative(ts?: number) {
 export function ConnectionsPage({
   hosts,
   sessions,
-  sessionHistory,
   sessionGroups,
   onConnect,
   onResumeSession,
-  onRestoreHistorySession,
   onRestoreSessionGroup,
-  onCloseSession,
+  onOpenGroupSession,
   onEdit,
   onDelete,
   onAddNew,
   onOpenSettings,
 }: ConnectionsPageProps) {
+  const [expandedGroupIds, setExpandedGroupIds] = useState<string[]>([]);
+
+  const liveSessionMap = useMemo(() => {
+    const map = new Map<string, Session>();
+    for (const session of sessions) {
+      const key = `${session.bridgeHost}:${session.bridgePort}:${session.sessionName}`;
+      map.set(key, session);
+    }
+    return map;
+  }, [sessions]);
+
+  const groupsWithStatus = useMemo(() => {
+    return sessionGroups.map((group) => {
+      const matchingSessions = group.sessionNames
+        .map((sessionName) => liveSessionMap.get(`${group.bridgeHost}:${group.bridgePort}:${sessionName}`) || null);
+      const openSessions = matchingSessions.filter((session): session is Session => session !== null);
+      return {
+        group,
+        matchingSessions,
+        isOpen: openSessions.length > 0,
+        isFullyOpen: openSessions.length === group.sessionNames.length,
+        preferredSession: openSessions[0] || null,
+      };
+    });
+  }, [liveSessionMap, sessionGroups]);
+
+  const toggleGroupExpanded = (groupId: string) => {
+    setExpandedGroupIds((current) =>
+      current.includes(groupId) ? current.filter((item) => item !== groupId) : [...current, groupId],
+    );
+  };
+
   return (
     <div
       data-testid="connections-scroll"
@@ -65,61 +94,97 @@ export function ConnectionsPage({
       <div style={{ padding: `${mobileTheme.safeArea.top} 18px 24px`, display: 'flex', flexDirection: 'column', gap: '22px' }}>
         <ConnectionsHeader />
 
-        {sessions.length > 0 && (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-            <div style={{ fontSize: '14px', fontWeight: 800, color: mobileTheme.colors.lightMuted }}>LIVE SESSIONS</div>
-            {sessions.map((session) => (
-              <ConnectionCard
-                key={session.id}
-                title={session.customName || session.sessionName}
-                subtitle={formatBridgeEndpoint(session)}
-                preview={undefined}
-                accentLabel={`${getSessionConnectionLabel(session)} · ${session.state}`}
-                icon="⟡"
-                actionLabel="Resume"
-                secondaryLabel="Switch"
-                tertiaryLabel="Close"
-                onPrimaryAction={() => onResumeSession(session.id)}
-                onSecondaryAction={() => onResumeSession(session.id)}
-                onTertiaryAction={() => onCloseSession(session.id)}
-              />
-            ))}
-          </div>
-        )}
-
         {sessionGroups.length > 0 && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
             <div style={{ fontSize: '14px', fontWeight: 800, color: mobileTheme.colors.lightMuted }}>SESSION GROUPS</div>
-            {sessionGroups.map((group) => (
-              <ConnectionCard
-                key={group.id}
-                title={group.name}
-                subtitle={`${group.bridgeHost}:${group.bridgePort}`}
-                preview={`Last active ${formatRelative(group.lastOpenedAt)}`}
-                accentLabel={`${group.sessionNames.length} tabs · ${group.sessionNames.join(' · ')}`}
-                icon="◫"
-                actionLabel="Restore"
-                onPrimaryAction={() => onRestoreSessionGroup(group)}
-              />
-            ))}
-          </div>
-        )}
+            {groupsWithStatus.map(({ group, matchingSessions, isOpen, isFullyOpen, preferredSession }) => {
+              const expanded = expandedGroupIds.includes(group.id);
+              return (
+                <div key={group.id} style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                  <ConnectionCard
+                    title={group.name}
+                    subtitle={`${group.bridgeHost}:${group.bridgePort}`}
+                    preview={isOpen ? `Live now · ${matchingSessions.filter(Boolean).length}/${group.sessionNames.length} sessions open` : `Last active ${formatRelative(group.lastOpenedAt)}`}
+                    accentLabel={`${group.sessionNames.length} tabs · ${isFullyOpen ? 'ready' : isOpen ? 'partial' : 'restore'}`}
+                    icon="◫"
+                    actionLabel={isOpen ? 'Enter' : 'Restore'}
+                    secondaryLabel={expanded ? '−' : '+'}
+                    onPrimaryAction={() => {
+                      if (preferredSession) {
+                        onResumeSession(preferredSession.id);
+                        return;
+                      }
+                      onRestoreSessionGroup(group);
+                    }}
+                    onSecondaryAction={() => toggleGroupExpanded(group.id)}
+                  />
 
-        {sessionHistory.length > 0 && (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-            <div style={{ fontSize: '14px', fontWeight: 800, color: mobileTheme.colors.lightMuted }}>RECENT SESSIONS</div>
-            {sessionHistory.map((entry) => (
-              <ConnectionCard
-                key={entry.id}
-                title={entry.connectionName}
-                subtitle={`${entry.bridgeHost}:${entry.bridgePort}`}
-                preview={`Last active ${formatRelative(entry.lastOpenedAt)}`}
-                accentLabel={`tmux · ${entry.sessionName}`}
-                icon="⧉"
-                actionLabel="Restore"
-                onPrimaryAction={() => onRestoreHistorySession(entry)}
-              />
-            ))}
+                  {expanded && (
+                    <div
+                      style={{
+                        borderRadius: '18px',
+                        backgroundColor: '#ffffff',
+                        padding: '10px',
+                        boxShadow: mobileTheme.shadow.soft,
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: '8px',
+                      }}
+                    >
+                      {group.sessionNames.map((sessionName, index) => {
+                        const liveSession = matchingSessions[index];
+                        return (
+                          <button
+                            key={`${group.id}:${sessionName}`}
+                            onClick={() => {
+                              if (liveSession) {
+                                onResumeSession(liveSession.id);
+                                return;
+                              }
+                              onOpenGroupSession(group, sessionName);
+                            }}
+                            style={{
+                              width: '100%',
+                              border: 'none',
+                              borderRadius: '14px',
+                              padding: '12px 14px',
+                              backgroundColor: liveSession ? 'rgba(31,214,122,0.12)' : '#f6f8fb',
+                              color: mobileTheme.colors.lightText,
+                              textAlign: 'left',
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'space-between',
+                              gap: '12px',
+                              cursor: 'pointer',
+                            }}
+                          >
+                            <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', minWidth: 0 }}>
+                              <div style={{ fontWeight: 800 }}>{sessionName}</div>
+                              <div style={{ fontSize: '12px', color: mobileTheme.colors.lightMuted }}>
+                                {liveSession ? `Open · ${liveSession.state}` : 'Restore this session only'}
+                              </div>
+                            </div>
+                            <div
+                              style={{
+                                borderRadius: '999px',
+                                padding: '4px 10px',
+                                backgroundColor: liveSession ? mobileTheme.colors.accentSoft : 'rgba(16,18,24,0.06)',
+                                color: liveSession ? mobileTheme.colors.accent : mobileTheme.colors.lightMuted,
+                                fontSize: '11px',
+                                fontWeight: 700,
+                                flexShrink: 0,
+                              }}
+                            >
+                              {liveSession ? 'Enter' : 'Restore'}
+                            </div>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
           </div>
         )}
 

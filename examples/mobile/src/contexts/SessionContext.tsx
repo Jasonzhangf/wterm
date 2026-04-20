@@ -26,6 +26,9 @@ const SESSION_STATUS_EVENT = 'wterm-mobile:session-status';
 const RECONNECT_BASE_DELAY_MS = 1200;
 const RECONNECT_MAX_DELAY_MS = 30000;
 const POST_SUCCESS_NEXT_RETRY_DELAY_MS = 240;
+const IMAGE_PASTE_READY_TIMEOUT_MS = 6000;
+const CLIENT_PING_INTERVAL_MS = 30000;
+const CLIENT_PONG_TIMEOUT_MS = 70000;
 
 function emitSessionStatus(sessionId: string, type: 'closed' | 'error', message?: string) {
   if (typeof window === 'undefined') return;
@@ -74,6 +77,39 @@ function normalizeBufferLines(lines: string[], cacheLines: number) {
   return normalized.slice(normalized.length - cacheLines);
 }
 
+function trimBufferWithScrollbackStart(
+  lines: string[],
+  scrollbackStartIndex: number | undefined,
+  viewportRows: number,
+  cacheLines: number,
+) {
+  const normalized = lines.map((line) => (typeof line === 'string' ? line : String(line ?? '')));
+  const normalizedViewportRows = Math.max(0, viewportRows);
+  if (normalized.length <= cacheLines) {
+    return {
+      lines: normalized,
+      scrollbackStartIndex:
+        scrollbackStartIndex !== undefined && normalized.length > normalizedViewportRows
+          ? scrollbackStartIndex
+          : undefined,
+    };
+  }
+
+  const trimmedCount = normalized.length - cacheLines;
+  const nextLines = normalized.slice(trimmedCount);
+  const scrollbackCount = Math.max(0, normalized.length - normalizedViewportRows);
+  const removedScrollbackCount = Math.min(trimmedCount, scrollbackCount);
+  const nextScrollbackCount = Math.max(0, nextLines.length - normalizedViewportRows);
+
+  return {
+    lines: nextLines,
+    scrollbackStartIndex:
+      scrollbackStartIndex !== undefined && nextScrollbackCount > 0
+        ? scrollbackStartIndex + removedScrollbackCount
+        : undefined,
+  };
+}
+
 function cellsToLine(cells: TerminalCell[]) {
   let line = '';
   for (const cell of cells) {
@@ -85,15 +121,56 @@ function cellsToLine(cells: TerminalCell[]) {
   return line.replace(/\s+$/u, '');
 }
 
-function mergeSnapshotIntoBufferLines(snapshot: TerminalSnapshot, previousLines: string[] | undefined, cacheLines: number) {
-  const viewportLines = snapshot.viewport.map(cellsToLine);
-  if (snapshot.scrollbackLines) {
-    return normalizeBufferLines([...snapshot.scrollbackLines, ...viewportLines], cacheLines);
+function mergeIndexedScrollbackLines(
+  currentLines: string[],
+  currentStartIndex: number | undefined,
+  incomingLines: string[],
+  incomingStartIndex: number | undefined,
+) {
+  if (incomingLines.length === 0) {
+    return {
+      lines: currentLines,
+      scrollbackStartIndex: currentStartIndex,
+    };
   }
 
-  const previous = Array.isArray(previousLines) ? previousLines : [];
-  const retained = previous.slice(0, Math.max(0, previous.length - snapshot.rows));
-  return normalizeBufferLines([...retained, ...viewportLines], cacheLines);
+  if (incomingStartIndex === undefined) {
+    return {
+      lines: incomingLines,
+      scrollbackStartIndex: undefined,
+    };
+  }
+
+  if (currentLines.length === 0 || currentStartIndex === undefined) {
+    return {
+      lines: incomingLines,
+      scrollbackStartIndex: incomingStartIndex,
+    };
+  }
+
+  const merged = new Map<number, string>();
+  currentLines.forEach((line, index) => merged.set(currentStartIndex + index, line));
+  incomingLines.forEach((line, index) => merged.set(incomingStartIndex + index, line));
+
+  const orderedIndexes = [...merged.keys()].sort((left, right) => left - right);
+  return {
+    lines: orderedIndexes.map((index) => merged.get(index) || ''),
+    scrollbackStartIndex: orderedIndexes[0],
+  };
+}
+
+function mergeSnapshotIntoBufferLines(snapshot: TerminalSnapshot, cacheLines: number) {
+  const viewportLines = snapshot.viewport.map(cellsToLine);
+  if (snapshot.scrollbackLines) {
+    return trimBufferWithScrollbackStart(
+      [...snapshot.scrollbackLines, ...viewportLines],
+      snapshot.scrollbackStartIndex,
+      snapshot.rows,
+      cacheLines,
+    );
+  }
+
+  return trimBufferWithScrollbackStart(viewportLines, undefined, snapshot.rows, cacheLines);
 }
 
 function createBlankCell(): TerminalCell {
@@ -127,6 +204,8 @@ function applyViewportUpdate(previous: TerminalSnapshot | undefined, update: Ter
     viewport,
     cursor: update.cursor,
     cursorKeysApp: update.cursorKeysApp,
+    scrollbackLines: previous?.scrollbackLines,
+    scrollbackStartIndex: previous?.scrollbackStartIndex,
   };
 }
 
@@ -156,14 +235,15 @@ function sessionReducer(state: SessionManagerState, action: SessionAction): Sess
           if (session.id !== action.id) {
             return session;
           }
-          const nextLines = mergeSnapshotIntoBufferLines(action.snapshot, session.bufferLines, action.cacheLines);
+          const nextBuffer = mergeSnapshotIntoBufferLines(action.snapshot, action.cacheLines);
           return {
             ...session,
             remoteSnapshot: action.snapshot,
-            bufferLines: nextLines,
+            bufferLines: nextBuffer.lines,
+            scrollbackStartIndex: nextBuffer.scrollbackStartIndex,
             bufferUpdateKind: 'replace',
             bufferRevision: incrementBufferRevision(session),
-            outputHistory: trimOutputHistory(nextLines.join('\n'), action.cacheLines),
+            outputHistory: trimOutputHistory(nextBuffer.lines.join('\n'), action.cacheLines),
           };
         }),
       };
@@ -174,13 +254,19 @@ function sessionReducer(state: SessionManagerState, action: SessionAction): Sess
           if (session.id !== action.id) {
             return session;
           }
+          const currentScrollbackLines = session.remoteSnapshot?.scrollbackLines?.slice() || [];
           const nextSnapshot = applyViewportUpdate(session.remoteSnapshot, action.update);
-          const nextLines = mergeSnapshotIntoBufferLines(nextSnapshot, session.bufferLines, action.cacheLines);
+          nextSnapshot.scrollbackLines = currentScrollbackLines;
+          nextSnapshot.scrollbackStartIndex = session.scrollbackStartIndex;
+          const nextBuffer = mergeSnapshotIntoBufferLines(nextSnapshot, action.cacheLines);
           return {
             ...session,
             remoteSnapshot: nextSnapshot,
-            bufferLines: nextLines,
-            outputHistory: trimOutputHistory(nextLines.join('\n'), action.cacheLines),
+            bufferLines: nextBuffer.lines,
+            scrollbackStartIndex: nextBuffer.scrollbackStartIndex,
+            bufferUpdateKind: 'viewport',
+            bufferRevision: incrementBufferRevision(session),
+            outputHistory: trimOutputHistory(nextBuffer.lines.join('\n'), action.cacheLines),
           };
         }),
       };
@@ -192,47 +278,78 @@ function sessionReducer(state: SessionManagerState, action: SessionAction): Sess
             return session;
           }
 
-          const currentLines = Array.isArray(session.bufferLines) ? session.bufferLines : [];
           const viewportLineCount = session.remoteSnapshot?.rows || 0;
-          const currentScrollback = viewportLineCount > 0 ? currentLines.slice(0, Math.max(0, currentLines.length - viewportLineCount)) : currentLines;
-          const viewportLines = viewportLineCount > 0 ? currentLines.slice(-viewportLineCount) : [];
+          const currentScrollback = session.remoteSnapshot?.scrollbackLines?.slice() || [];
+          const viewportLines = session.remoteSnapshot?.viewport?.map(cellsToLine) || [];
 
           let nextScrollback = currentScrollback;
+          let nextScrollbackStartIndex = session.scrollbackStartIndex;
           let kind: Session['bufferUpdateKind'] = 'append';
 
           if (action.update.mode === 'reset') {
             nextScrollback = action.update.lines.slice();
+            nextScrollbackStartIndex = action.update.startIndex;
             kind = 'replace';
-          } else if (action.update.mode === 'prepend') {
-            nextScrollback = [...action.update.lines, ...currentScrollback];
-            kind = 'prepend';
           } else {
-            nextScrollback = [...currentScrollback, ...action.update.lines];
-            kind = 'append';
+            const merged = mergeIndexedScrollbackLines(
+              currentScrollback,
+              session.scrollbackStartIndex,
+              action.update.lines,
+              action.update.startIndex,
+            );
+            nextScrollback = merged.lines;
+            nextScrollbackStartIndex = merged.scrollbackStartIndex;
+            kind = action.update.mode === 'prepend' ? 'prepend' : 'append';
           }
 
-          const nextLines = normalizeBufferLines([...nextScrollback, ...viewportLines], action.cacheLines);
+          if (action.update.startIndex === undefined) {
+            if (action.update.mode === 'prepend') {
+              nextScrollback = [...action.update.lines, ...currentScrollback];
+              kind = 'prepend';
+            } else if (action.update.mode === 'append') {
+              nextScrollback = [...currentScrollback, ...action.update.lines];
+              kind = 'append';
+            }
+            nextScrollbackStartIndex = undefined;
+          }
+
+          const nextBuffer = trimBufferWithScrollbackStart(
+            [...nextScrollback, ...viewportLines],
+            nextScrollbackStartIndex,
+            viewportLineCount,
+            action.cacheLines,
+          );
+          const nextSnapshot = session.remoteSnapshot
+            ? {
+                ...session.remoteSnapshot,
+                scrollbackLines: nextScrollback,
+                scrollbackStartIndex: nextScrollbackStartIndex,
+              }
+            : session.remoteSnapshot;
           return {
             ...session,
-            bufferLines: nextLines,
+            remoteSnapshot: nextSnapshot,
+            bufferLines: nextBuffer.lines,
+            scrollbackStartIndex: nextBuffer.scrollbackStartIndex,
             bufferUpdateKind: kind,
             bufferRevision: incrementBufferRevision(session),
-            outputHistory: trimOutputHistory(nextLines.join('\n'), action.cacheLines),
+            outputHistory: trimOutputHistory(nextBuffer.lines.join('\n'), action.cacheLines),
           };
         }),
       };
     case 'SET_SESSION_BUFFER_LINES': {
-      const nextLines = normalizeBufferLines(action.lines, action.cacheLines);
+      const nextBuffer = trimBufferWithScrollbackStart(action.lines, undefined, 0, action.cacheLines);
       return {
         ...state,
         sessions: state.sessions.map((session) =>
           session.id === action.id
             ? {
                 ...session,
-                bufferLines: nextLines,
+                bufferLines: nextBuffer.lines,
+                scrollbackStartIndex: nextBuffer.scrollbackStartIndex,
                 bufferUpdateKind: 'replace',
                 bufferRevision: incrementBufferRevision(session),
-                outputHistory: trimOutputHistory(nextLines.join('\n'), action.cacheLines),
+                outputHistory: trimOutputHistory(nextBuffer.lines.join('\n'), action.cacheLines),
               }
             : session,
         ),
@@ -277,6 +394,7 @@ interface SessionContextValue {
   reconnectAllSessions: () => void;
   sendMessage: (sessionId: string, msg: ClientMessage) => void;
   sendInput: (data: string) => void;
+  sendImagePaste: (file: File) => Promise<void>;
   resizeTerminal: (cols: number, rows: number) => void;
   updateSessionBufferLines: (sessionId: string, lines: string[]) => void;
   getActiveSession: () => Session | null;
@@ -294,6 +412,7 @@ interface CreateSessionOptions {
   customName?: string;
   outputHistory?: string;
   bufferLines?: string[];
+  scrollbackStartIndex?: number;
   remoteSnapshot?: TerminalSnapshot;
   createdAt?: number;
   sessionId?: string;
@@ -325,6 +444,23 @@ function computeReconnectDelay(attempt: number) {
   return Math.min(RECONNECT_MAX_DELAY_MS, RECONNECT_BASE_DELAY_MS * 2 ** Math.max(0, attempt));
 }
 
+function fileToBase64(file: File) {
+  return new Promise<string>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(reader.error || new Error('Failed to read image file'));
+    reader.onload = () => {
+      const result = reader.result;
+      if (typeof result !== 'string') {
+        reject(new Error('Unexpected file reader result'));
+        return;
+      }
+      const [, dataBase64 = ''] = result.split(',', 2);
+      resolve(dataBase64);
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
 function normalizeRestoredSnapshots(input: unknown): SessionSnapshot[] {
   if (!Array.isArray(input)) {
     return [];
@@ -349,6 +485,10 @@ function normalizeRestoredSnapshots(input: unknown): SessionSnapshot[] {
         : typeof item.outputHistory === 'string'
           ? item.outputHistory.split('\n')
           : [],
+      scrollbackStartIndex:
+        typeof item.scrollbackStartIndex === 'number' && Number.isFinite(item.scrollbackStartIndex)
+          ? item.scrollbackStartIndex
+          : undefined,
       remoteSnapshot: item.remoteSnapshot && typeof item.remoteSnapshot === 'object'
         ? item.remoteSnapshot as TerminalSnapshot
         : undefined,
@@ -369,9 +509,8 @@ function toSessionSnapshot(session: Session): SessionSnapshot {
     autoCommand: session.autoCommand,
     customName: session.customName,
     createdAt: session.createdAt,
-    outputHistory: session.outputHistory,
     bufferLines: session.bufferLines,
-    remoteSnapshot: session.remoteSnapshot,
+    scrollbackStartIndex: session.scrollbackStartIndex,
   };
 }
 
@@ -380,11 +519,16 @@ export function SessionProvider({ children, wsUrl, terminalCacheLines = DEFAULT_
   const stateRef = useRef(state);
   const wsRefs = useRef<Map<string, WebSocket>>(new Map());
   const pingIntervals = useRef<Map<string, ReturnType<typeof setInterval>>>(new Map());
+  const lastPongAtRef = useRef<Map<string, number>>(new Map());
   const sessionHostRef = useRef<Map<string, Host>>(new Map());
   const viewportSizeRef = useRef<Map<string, { cols: number; rows: number }>>(new Map());
   const reconnectBucketsRef = useRef<Map<string, ReconnectBucket>>(new Map());
   const manualCloseRef = useRef<Set<string>>(new Set());
   const restoreStartedRef = useRef(false);
+  const streamModeRef = useRef<Map<string, 'active' | 'idle'>>(new Map());
+  const persistTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const lastPersistedTabsPayloadRef = useRef('');
+  const lastPersistedActiveSessionIdRef = useRef<string | null>(null);
 
   useEffect(() => {
     stateRef.current = state;
@@ -392,16 +536,39 @@ export function SessionProvider({ children, wsUrl, terminalCacheLines = DEFAULT_
       return;
     }
 
-    try {
-      localStorage.setItem(STORAGE_KEYS.OPEN_TABS, JSON.stringify(state.sessions.map(toSessionSnapshot)));
-      if (state.activeSessionId) {
-        localStorage.setItem(STORAGE_KEYS.ACTIVE_SESSION, state.activeSessionId);
-      } else {
-        localStorage.removeItem(STORAGE_KEYS.ACTIVE_SESSION);
-      }
-    } catch (error) {
-      console.error('[SessionProvider] Failed to persist sessions:', error);
+    if (persistTimerRef.current) {
+      clearTimeout(persistTimerRef.current);
     }
+
+    persistTimerRef.current = setTimeout(() => {
+      persistTimerRef.current = null;
+      try {
+        const tabsPayload = JSON.stringify(state.sessions.map(toSessionSnapshot));
+        if (tabsPayload !== lastPersistedTabsPayloadRef.current) {
+          localStorage.setItem(STORAGE_KEYS.OPEN_TABS, tabsPayload);
+          lastPersistedTabsPayloadRef.current = tabsPayload;
+        }
+
+        if (state.activeSessionId) {
+          if (state.activeSessionId !== lastPersistedActiveSessionIdRef.current) {
+            localStorage.setItem(STORAGE_KEYS.ACTIVE_SESSION, state.activeSessionId);
+            lastPersistedActiveSessionIdRef.current = state.activeSessionId;
+          }
+        } else if (lastPersistedActiveSessionIdRef.current !== null) {
+          localStorage.removeItem(STORAGE_KEYS.ACTIVE_SESSION);
+          lastPersistedActiveSessionIdRef.current = null;
+        }
+      } catch (error) {
+        console.error('[SessionProvider] Failed to persist sessions:', error);
+      }
+    }, 900);
+
+    return () => {
+      if (persistTimerRef.current) {
+        clearTimeout(persistTimerRef.current);
+        persistTimerRef.current = null;
+      }
+    };
   }, [state]);
 
   const clearHeartbeat = useCallback((sessionId: string) => {
@@ -410,6 +577,7 @@ export function SessionProvider({ children, wsUrl, terminalCacheLines = DEFAULT_
       clearInterval(heartbeat);
       pingIntervals.current.delete(sessionId);
     }
+    lastPongAtRef.current.delete(sessionId);
   }, []);
 
   const clearReconnectForSession = useCallback((sessionId: string) => {
@@ -450,6 +618,7 @@ export function SessionProvider({ children, wsUrl, terminalCacheLines = DEFAULT_
     }
 
     clearHeartbeat(sessionId);
+    streamModeRef.current.delete(sessionId);
   }, [clearHeartbeat]);
 
   const drainReconnectBucket = useCallback((hostKey: string) => {
@@ -495,6 +664,7 @@ export function SessionProvider({ children, wsUrl, terminalCacheLines = DEFAULT_
       const ws = new WebSocket(buildBridgeUrl(targetHost, wsUrl));
       wsRefs.current.set(nextSessionId, ws);
       dispatch({ type: 'UPDATE_SESSION', id: nextSessionId, updates: { ws } });
+      lastPongAtRef.current.set(nextSessionId, Date.now());
 
       let completed = false;
       const finalizeFailure = (message: string, retryable: boolean) => {
@@ -569,10 +739,21 @@ export function SessionProvider({ children, wsUrl, terminalCacheLines = DEFAULT_
         ws.send(JSON.stringify({ type: 'connect', payload: hostConfig }));
 
         const pingInterval = setInterval(() => {
-          if (ws.readyState === WebSocket.OPEN) {
-            ws.send(JSON.stringify({ type: 'ping' }));
+          if (ws.readyState !== WebSocket.OPEN) {
+            return;
           }
-        }, 30000);
+
+          const lastPongAt = lastPongAtRef.current.get(nextSessionId) || 0;
+          if (Date.now() - lastPongAt > CLIENT_PONG_TIMEOUT_MS) {
+            finalizeFailure('heartbeat timeout', true);
+            if (ws.readyState < WebSocket.CLOSING) {
+              ws.close();
+            }
+            return;
+          }
+
+          ws.send(JSON.stringify({ type: 'ping' }));
+        }, CLIENT_PING_INTERVAL_MS);
         pingIntervals.current.set(nextSessionId, pingInterval);
       };
 
@@ -609,6 +790,8 @@ export function SessionProvider({ children, wsUrl, terminalCacheLines = DEFAULT_
             case 'title':
               dispatch({ type: 'SET_SESSION_TITLE', id: nextSessionId, title: msg.payload });
               break;
+            case 'image-pasted':
+              break;
             case 'error':
               finalizeFailure(msg.payload.message, msg.payload.code !== 'unauthorized');
               break;
@@ -616,7 +799,9 @@ export function SessionProvider({ children, wsUrl, terminalCacheLines = DEFAULT_
               finalizeFailure(msg.payload.reason || 'socket closed', true);
               break;
             case 'sessions':
+              break;
             case 'pong':
+              lastPongAtRef.current.set(nextSessionId, Date.now());
               break;
           }
         } catch (error) {
@@ -697,6 +882,7 @@ export function SessionProvider({ children, wsUrl, terminalCacheLines = DEFAULT_
     const ws = new WebSocket(buildBridgeUrl(host, wsUrl));
     wsRefs.current.set(sessionId, ws);
     dispatch({ type: 'UPDATE_SESSION', id: sessionId, updates: { ws } });
+    lastPongAtRef.current.set(sessionId, Date.now());
 
     let completed = false;
     const finalizeFailure = (message: string, retryable: boolean) => {
@@ -724,12 +910,26 @@ export function SessionProvider({ children, wsUrl, terminalCacheLines = DEFAULT_
         privateKey: host.privateKey,
       };
       ws.send(JSON.stringify({ type: 'connect', payload: hostConfig }));
+      const desiredMode: 'active' | 'idle' = stateRef.current.activeSessionId === sessionId || activate ? 'active' : 'idle';
+      ws.send(JSON.stringify({ type: 'stream-mode', payload: { mode: desiredMode } }));
+      streamModeRef.current.set(sessionId, desiredMode);
 
       const pingInterval = setInterval(() => {
-        if (ws.readyState === WebSocket.OPEN) {
-          ws.send(JSON.stringify({ type: 'ping' }));
+        if (ws.readyState !== WebSocket.OPEN) {
+          return;
         }
-      }, 30000);
+
+        const lastPongAt = lastPongAtRef.current.get(sessionId) || 0;
+        if (Date.now() - lastPongAt > CLIENT_PONG_TIMEOUT_MS) {
+          finalizeFailure('heartbeat timeout', true);
+          if (ws.readyState < WebSocket.CLOSING) {
+            ws.close();
+          }
+          return;
+        }
+
+        ws.send(JSON.stringify({ type: 'ping' }));
+      }, CLIENT_PING_INTERVAL_MS);
       pingIntervals.current.set(sessionId, pingInterval);
     };
 
@@ -766,11 +966,15 @@ export function SessionProvider({ children, wsUrl, terminalCacheLines = DEFAULT_
           case 'title':
             dispatch({ type: 'SET_SESSION_TITLE', id: sessionId, title: msg.payload });
             break;
+          case 'image-pasted':
+            break;
           case 'closed':
             finalizeFailure(msg.payload.reason || 'socket closed', true);
             break;
           case 'sessions':
+            break;
           case 'pong':
+            lastPongAtRef.current.set(sessionId, Date.now());
             break;
         }
       } catch (error) {
@@ -801,6 +1005,7 @@ export function SessionProvider({ children, wsUrl, terminalCacheLines = DEFAULT_
       customName: options?.customName?.trim() || undefined,
       outputHistory: options?.outputHistory || '',
       bufferLines: normalizeBufferLines(options?.bufferLines || options?.outputHistory?.split('\n') || [], terminalCacheLines),
+      scrollbackStartIndex: options?.scrollbackStartIndex,
       remoteSnapshot: options?.remoteSnapshot,
       bufferUpdateKind: 'replace',
       bufferRevision: 0,
@@ -890,11 +1095,94 @@ export function SessionProvider({ children, wsUrl, terminalCacheLines = DEFAULT_
     }
   }, []);
 
+  useEffect(() => {
+    for (const session of state.sessions) {
+      const ws = wsRefs.current.get(session.id);
+      if (!ws || ws.readyState !== WebSocket.OPEN) {
+        continue;
+      }
+      const desiredMode: 'active' | 'idle' = state.activeSessionId === session.id ? 'active' : 'idle';
+      if (streamModeRef.current.get(session.id) === desiredMode) {
+        continue;
+      }
+      ws.send(JSON.stringify({ type: 'stream-mode', payload: { mode: desiredMode } }));
+      streamModeRef.current.set(session.id, desiredMode);
+    }
+  }, [state.activeSessionId, state.sessions]);
+
   const sendInput = useCallback((data: string) => {
-    if (stateRef.current.activeSessionId) {
-      sendMessage(stateRef.current.activeSessionId, { type: 'input', payload: data });
+    const targetSessionId =
+      stateRef.current.activeSessionId
+      || stateRef.current.sessions.find((session) => session.state === 'connected')?.id
+      || stateRef.current.sessions[0]?.id;
+
+    if (targetSessionId) {
+      sendMessage(targetSessionId, { type: 'input', payload: data });
     }
   }, [sendMessage]);
+
+  const ensureSessionReadyForPaste = useCallback(async (sessionId: string, timeoutMs = IMAGE_PASTE_READY_TIMEOUT_MS) => {
+    const readReadyState = () => {
+      const session = stateRef.current.sessions.find((item) => item.id === sessionId) || null;
+      const ws = wsRefs.current.get(sessionId) || null;
+      const ready =
+        Boolean(session) &&
+        session?.state === 'connected' &&
+        Boolean(ws) &&
+        ws?.readyState === WebSocket.OPEN;
+      return {
+        session,
+        ws,
+        ready,
+      };
+    };
+
+    const initial = readReadyState();
+    if (initial.ready && initial.ws) {
+      return initial.ws;
+    }
+
+    if (!initial.session) {
+      throw new Error('Active session no longer exists');
+    }
+
+    if (initial.session.state !== 'connecting' && initial.session.state !== 'reconnecting') {
+      reconnectSession(sessionId);
+    }
+
+    const startedAt = Date.now();
+    while (Date.now() - startedAt < timeoutMs) {
+      await new Promise((resolve) => window.setTimeout(resolve, 120));
+      const current = readReadyState();
+      if (current.ready && current.ws) {
+        return current.ws;
+      }
+    }
+
+    const latest = readReadyState();
+    const stateLabel = latest.session?.state || 'missing';
+    throw new Error(`Active session is not ready yet (${stateLabel})`);
+  }, [reconnectSession]);
+
+  const sendImagePaste = useCallback(async (file: File) => {
+    const sessionId = stateRef.current.activeSessionId;
+    if (!sessionId) {
+      throw new Error('No active session for image paste');
+    }
+
+    await ensureSessionReadyForPaste(sessionId);
+
+    const dataBase64 = await fileToBase64(file);
+    sendMessage(sessionId, {
+      type: 'paste-image',
+      payload: {
+        name: file.name || 'upload',
+        mimeType: file.type || 'application/octet-stream',
+        dataBase64,
+        pasteSequence: '\x16',
+      },
+    });
+  }, [ensureSessionReadyForPaste, sendMessage]);
 
   const resizeTerminal = useCallback((cols: number, rows: number) => {
     if (stateRef.current.activeSessionId) {
@@ -951,6 +1239,7 @@ export function SessionProvider({ children, wsUrl, terminalCacheLines = DEFAULT_
             customName: snapshot.customName,
             outputHistory: snapshot.outputHistory,
             bufferLines: snapshot.bufferLines,
+            scrollbackStartIndex: snapshot.scrollbackStartIndex,
             remoteSnapshot: snapshot.remoteSnapshot,
             activate: snapshot.sessionId === activeSessionId,
           },
@@ -985,6 +1274,7 @@ export function SessionProvider({ children, wsUrl, terminalCacheLines = DEFAULT_
     reconnectAllSessions,
     sendMessage,
     sendInput,
+    sendImagePaste,
     resizeTerminal,
     updateSessionBufferLines,
     getActiveSession,

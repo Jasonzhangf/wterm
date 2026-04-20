@@ -57,7 +57,8 @@ export interface Session {
   customName?: string;       // 用户重命名的名称
   outputHistory?: string;    // 当前终端缓存输出
   bufferLines?: string[];    // 按行缓存的 terminal buffer 快照
-  bufferUpdateKind?: 'replace' | 'append' | 'prepend';
+  scrollbackStartIndex?: number; // 当前 buffer 中首条 scrollback 的远程序号
+  bufferUpdateKind?: 'replace' | 'append' | 'prepend' | 'viewport';
   bufferRevision?: number;
   remoteSnapshot?: TerminalSnapshot;
   reconnectAttempt?: number;
@@ -86,6 +87,7 @@ export interface TerminalSnapshot {
   cursor: TerminalCursor;
   cursorKeysApp: boolean;
   scrollbackLines?: string[];
+  scrollbackStartIndex?: number;
 }
 
 export interface TerminalViewportRowPatch {
@@ -104,7 +106,15 @@ export interface TerminalViewportUpdate {
 export interface TerminalScrollbackUpdate {
   mode: 'append' | 'prepend' | 'reset';
   lines: string[];
+  startIndex?: number;
   remaining?: number;
+}
+
+export interface PasteImagePayload {
+  name: string;
+  mimeType: string;
+  dataBase64: string;
+  pasteSequence?: string;
 }
 
 // ============================================
@@ -113,8 +123,8 @@ export interface TerminalScrollbackUpdate {
 
 export interface QuickAction {
   id: string;
-  label: string;             // 显示文本，如 "Ctrl+C"
-  sequence: string;          // 发送的字节序列，如 "\x03"
+  label: string;             // 显示名称，如 "git status"
+  sequence: string;          // 保存好的字符串文本，点击后原样注入
   order: number;             // 排序顺序
 }
 
@@ -147,6 +157,7 @@ export interface SessionSnapshot {
   createdAt: number;
   outputHistory?: string;    // 终端输出历史（可选）
   bufferLines?: string[];    // 按行缓存的 terminal buffer 快照
+  scrollbackStartIndex?: number;
   remoteSnapshot?: TerminalSnapshot;
 }
 
@@ -187,11 +198,13 @@ export interface CommandHistory {
 
 export type ClientMessage =
   | { type: 'connect'; payload: HostConfigMessage }
+  | { type: 'stream-mode'; payload: { mode: 'active' | 'idle' } }
   | { type: 'list-sessions' }
   | { type: 'tmux-create-session'; payload: { sessionName: string } }
   | { type: 'tmux-rename-session'; payload: { sessionName: string; nextSessionName: string } }
   | { type: 'tmux-kill-session'; payload: { sessionName: string } }
   | { type: 'input'; payload: string }
+  | { type: 'paste-image'; payload: PasteImagePayload }
   | { type: 'resize'; payload: { cols: number; rows: number } }
   | { type: 'ping' }
   | { type: 'close' };
@@ -203,6 +216,7 @@ export type ServerMessage =
   | { type: 'snapshot'; payload: TerminalSnapshot }
   | { type: 'viewport-update'; payload: TerminalViewportUpdate }
   | { type: 'scrollback-update'; payload: TerminalScrollbackUpdate }
+  | { type: 'image-pasted'; payload: { name: string; mimeType: string; bytes: number } }
   | { type: 'error'; payload: { message: string; code?: string } }
   | { type: 'title'; payload: string }
   | { type: 'closed'; payload: { reason: string } }
@@ -277,11 +291,7 @@ export const STORAGE_KEYS = {
 // 默认值
 // ============================================
 
-export const DEFAULT_QUICK_ACTIONS: QuickAction[] = [
-  { id: 'ctrl-c', label: 'Ctrl+C', sequence: '\x03', order: 0 },
-  { id: 'ctrl-d', label: 'Ctrl+D', sequence: '\x04', order: 1 },
-  { id: 'ctrl-z', label: 'Ctrl+Z', sequence: '\x1a', order: 2 },
-];
+export const DEFAULT_QUICK_ACTIONS: QuickAction[] = [];
 
 export const DEFAULT_WEBDAV_CONFIG: WebDAVConfig = {
   url: '',

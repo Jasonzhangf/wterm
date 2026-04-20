@@ -41,24 +41,38 @@ function AppContent({ bridgeSettings, setBridgeSettings }: AppContentProps) {
     closeSession,
     switchSession,
     renameSession,
+    reconnectSession,
     reconnectAllSessions,
     getActiveSession,
     sendInput,
+    sendImagePaste,
     resizeTerminal,
     updateSessionBufferLines,
   } = useSession();
   const { hosts, addHost, upsertHost, updateHost, deleteHost } = useHostStorage();
   const { quickActions, setQuickActions } = useQuickActionStorage();
-  const { sessionHistory, sessionGroups, recordSessionOpen, recordSessionGroupOpen } = useSessionHistoryStorage();
+  const { sessionGroups, recordSessionOpen, recordSessionGroupOpen } = useSessionHistoryStorage();
   const [pageState, setPageState] = useState<AppPageState>(openConnectionsPage());
   const [pickerMode, setPickerMode] = useState<PickerMode>(null);
   const [pickerTarget, setPickerTarget] = useState<BridgeTarget | null>(null);
   const [resumeNonce, setResumeNonce] = useState(0);
+  const [forceScrollToBottomNonce, setForceScrollToBottomNonce] = useState(0);
   const restoredRouteHandledRef = useRef(false);
   const wasHiddenRef = useRef(false);
+  const lastResumeAtRef = useRef(0);
 
   const activeSession = getActiveSession();
   const sessions = state.sessions;
+
+  const findReusableSession = useCallback((target: Pick<Host, 'bridgeHost' | 'bridgePort' | 'sessionName'>) => {
+    const resolvedSessionName = target.sessionName.trim() || target.bridgeHost.trim();
+    return state.sessions.find(
+      (session) =>
+        session.bridgeHost === target.bridgeHost &&
+        session.bridgePort === target.bridgePort &&
+        session.sessionName === resolvedSessionName,
+    ) || null;
+  }, [state.sessions]);
 
   useEffect(() => {
     if (restoredRouteHandledRef.current || sessions.length === 0) {
@@ -71,6 +85,11 @@ function AppContent({ bridgeSettings, setBridgeSettings }: AppContentProps) {
 
   useEffect(() => {
     const notifyResume = () => {
+      const now = Date.now();
+      if (now - lastResumeAtRef.current < 800) {
+        return;
+      }
+      lastResumeAtRef.current = now;
       setResumeNonce((current) => current + 1);
       reconnectAllSessions();
       window.requestAnimationFrame(() => {
@@ -78,9 +97,13 @@ function AppContent({ bridgeSettings, setBridgeSettings }: AppContentProps) {
       });
     };
 
+    const markHidden = () => {
+      wasHiddenRef.current = true;
+    };
+
     const onVisibilityChange = () => {
       if (document.visibilityState === 'hidden') {
-        wasHiddenRef.current = true;
+        markHidden();
         return;
       }
 
@@ -97,14 +120,23 @@ function AppContent({ bridgeSettings, setBridgeSettings }: AppContentProps) {
       }
     };
 
+    const onDocumentResume = () => {
+      wasHiddenRef.current = false;
+      notifyResume();
+    };
+
     window.addEventListener('focus', onFocus);
     window.addEventListener('pageshow', notifyResume);
     document.addEventListener('visibilitychange', onVisibilityChange);
+    document.addEventListener('resume', onDocumentResume as EventListener);
+    document.addEventListener('pause', markHidden as EventListener);
 
     return () => {
       window.removeEventListener('focus', onFocus);
       window.removeEventListener('pageshow', notifyResume);
       document.removeEventListener('visibilitychange', onVisibilityChange);
+      document.removeEventListener('resume', onDocumentResume as EventListener);
+      document.removeEventListener('pause', markHidden as EventListener);
     };
   }, [reconnectAllSessions]);
 
@@ -148,7 +180,30 @@ function AppContent({ bridgeSettings, setBridgeSettings }: AppContentProps) {
   ) => {
     rememberBridgeTarget(normalizeBridgeTarget(draft), options?.rememberName || draft.name || draft.bridgeHost);
     const persistedHost = rememberConnectionHost(buildTransientHostFromDraft(draft));
-    const sessionId = createSession(persistedHost, { activate: options?.activate !== false });
+    const existingSession = findReusableSession(persistedHost);
+    const shouldActivate = options?.activate !== false;
+
+    if (existingSession) {
+      if (shouldActivate) {
+        switchSession(existingSession.id);
+      }
+      if (existingSession.state === 'error' || existingSession.state === 'closed') {
+        reconnectSession(existingSession.id);
+      }
+      recordSessionOpen({
+        connectionName: persistedHost.name,
+        bridgeHost: persistedHost.bridgeHost,
+        bridgePort: persistedHost.bridgePort,
+        sessionName: persistedHost.sessionName,
+        authToken: persistedHost.authToken,
+      });
+      if (options?.navigate !== false) {
+        setPageState(openTerminalPage(existingSession.id));
+      }
+      return { sessionId: existingSession.id, host: persistedHost };
+    }
+
+    const sessionId = createSession(persistedHost, { activate: shouldActivate });
     recordSessionOpen({
       connectionName: persistedHost.name,
       bridgeHost: persistedHost.bridgeHost,
@@ -160,7 +215,7 @@ function AppContent({ bridgeSettings, setBridgeSettings }: AppContentProps) {
       setPageState(openTerminalPage(sessionId));
     }
     return { sessionId, host: persistedHost };
-  }, [createSession, recordSessionOpen, rememberBridgeTarget, rememberConnectionHost]);
+  }, [createSession, findReusableSession, reconnectSession, recordSessionOpen, rememberBridgeTarget, rememberConnectionHost, switchSession]);
 
   const openSessionPicker = useCallback((mode: Exclude<PickerMode, null>) => {
     setPickerMode(mode);
@@ -223,26 +278,6 @@ function AppContent({ bridgeSettings, setBridgeSettings }: AppContentProps) {
     setPageState(openTerminalPage(sessionId));
   }, [switchSession]);
 
-  const handleRestoreHistorySession = useCallback((entry: { connectionName: string; bridgeHost: string; bridgePort: number; sessionName: string; authToken?: string }) => {
-    handleQuickConnectDraft(
-      {
-        name: entry.connectionName,
-        bridgeHost: entry.bridgeHost,
-        bridgePort: entry.bridgePort,
-        sessionName: entry.sessionName,
-        authToken: entry.authToken || '',
-        authType: 'password',
-        password: undefined,
-        privateKey: undefined,
-        autoCommand: '',
-        tags: ['tmux', entry.sessionName],
-        pinned: false,
-        lastConnected: Date.now(),
-      },
-      entry.connectionName,
-    );
-  }, [handleQuickConnectDraft]);
-
   const handleRestoreSessionGroup = useCallback((group: { name: string; bridgeHost: string; bridgePort: number; authToken?: string; sessionNames: string[] }) => {
     handleOpenMultipleTmuxSessions(
       {
@@ -253,6 +288,26 @@ function AppContent({ bridgeSettings, setBridgeSettings }: AppContentProps) {
       group.sessionNames,
     );
   }, [handleOpenMultipleTmuxSessions]);
+
+  const handleOpenGroupSession = useCallback((group: { bridgeHost: string; bridgePort: number; authToken?: string }, sessionName: string) => {
+    handleQuickConnectDraft(
+      {
+        name: `${group.bridgeHost} · ${sessionName}`,
+        bridgeHost: group.bridgeHost,
+        bridgePort: group.bridgePort,
+        sessionName,
+        authToken: group.authToken || '',
+        authType: 'password',
+        password: undefined,
+        privateKey: undefined,
+        autoCommand: '',
+        tags: ['tmux', sessionName],
+        pinned: false,
+        lastConnected: Date.now(),
+      },
+      group.bridgeHost,
+    );
+  }, [handleQuickConnectDraft]);
 
   const handleTitleChange = useCallback((title: string) => {
     console.log('[App] Terminal title:', title);
@@ -307,6 +362,11 @@ function AppContent({ bridgeSettings, setBridgeSettings }: AppContentProps) {
     switchSession(sessions[nextIndex].id);
   }, [activeSession, sessions, switchSession]);
 
+  const handleTerminalInput = useCallback((data: string) => {
+    setForceScrollToBottomNonce(Date.now());
+    sendInput(data);
+  }, [sendInput]);
+
   const handleSelectHistoryHost = useCallback((host: Host) => {
     setPickerMode(null);
     if (pickerMode === 'quick-tab') {
@@ -345,13 +405,11 @@ function AppContent({ bridgeSettings, setBridgeSettings }: AppContentProps) {
           <ConnectionsPage
             hosts={sortedHosts}
             sessions={sessions}
-            sessionHistory={sessionHistory}
             sessionGroups={sessionGroups}
             onConnect={handleConnect}
             onResumeSession={handleResumeSession}
-            onRestoreHistorySession={handleRestoreHistorySession}
             onRestoreSessionGroup={handleRestoreSessionGroup}
-            onCloseSession={closeSession}
+            onOpenGroupSession={handleOpenGroupSession}
             onEdit={handleEdit}
             onDelete={handleDelete}
             onAddNew={handleAddNew}
@@ -396,13 +454,15 @@ function AppContent({ bridgeSettings, setBridgeSettings }: AppContentProps) {
             onOpenConnections={() => setPageState(openConnectionsPage())}
             onOpenQuickTabPicker={() => openSessionPicker('quick-tab')}
             onSwipeSession={handleSwipeSession}
-          onTitleChange={handleTitleChange}
-          onResize={handleResize}
-          onTerminalInput={sendInput}
-          onBufferLinesChange={updateSessionBufferLines}
-          quickActions={quickActions}
-          onQuickActionInput={sendInput}
-          onQuickActionsChange={setQuickActions}
+            onTitleChange={handleTitleChange}
+            onResize={handleResize}
+            onTerminalInput={handleTerminalInput}
+            onImagePaste={sendImagePaste}
+            onBufferLinesChange={updateSessionBufferLines}
+            quickActions={quickActions}
+            onQuickActionInput={handleTerminalInput}
+            onQuickActionsChange={setQuickActions}
+            forceScrollToBottomNonce={forceScrollToBottomNonce}
           />
         )}
       </div>

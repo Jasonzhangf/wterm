@@ -1,0 +1,27 @@
+{
+  "sessionName": "wterm-verify-a",
+  "connected": true,
+  "snapshot": {
+    "cols": 80,
+    "rows": 24,
+    "scrollbackLines": 192,
+    "scrollbackStartIndex": 208,
+    "viewportLastLine": "",
+    "viewportFirstLine": "",
+    "tailFirst": "A-0206",
+    "tailLast": "A-0397",
+    "cursor": {
+      "row": 0,
+      "col": 0,
+      "visible": true
+    }
+  },
+  "prependCount": 64,
+  "appendCount": 0,
+  "titles": [
+    "wterm-verify-a",
+    "wterm-verify-a"
+  ],
+  "errors": [],
+  "elapsedMs": 338
+}

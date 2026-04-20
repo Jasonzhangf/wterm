@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { mobileTheme } from '../../lib/mobile-ui';
 import type { Session } from '../../lib/types';
 import { TerminalView } from '../TerminalView';
@@ -18,12 +18,126 @@ interface TerminalCanvasProps {
   heightPx?: number;
   onFontSizeChange: (value: number | ((current: number) => number)) => void;
   onSwipeSession?: (direction: 'prev' | 'next') => void;
+  forceScrollToBottomNonce?: number;
 }
 
 const MIN_FONT_SIZE = 5;
 const MAX_FONT_SIZE = 16;
 const PINCH_STEP_DIVISOR = 28;
-const SWIPE_THRESHOLD_PX = 48;
+const SWIPE_COMPLETE_DURATION_MS = 220;
+const SWIPE_RESTORE_DURATION_MS = 180;
+
+type SwipeDirection = 'prev' | 'next';
+
+interface SwipeState {
+  sourceSessionId: string;
+  targetSessionId: string;
+  direction: SwipeDirection;
+  offsetX: number;
+  animating: boolean;
+  shouldSwitch: boolean;
+}
+
+interface SessionTerminalPaneProps {
+  session: Session;
+  isActive: boolean;
+  shouldRender: boolean;
+  transform: string;
+  transition: string;
+  allowDomFocus: boolean;
+  domInputOffscreen: boolean;
+  onTitleChange?: (title: string) => void;
+  onResize?: (cols: number, rows: number) => void;
+  onInput?: (data: string) => void;
+  onHorizontalSwipeStart?: () => void;
+  onHorizontalSwipeMove?: (deltaX: number) => void;
+  onHorizontalSwipeEnd?: (deltaX: number) => void;
+  onBufferLinesChange?: (sessionId: string, lines: string[]) => void;
+  focusNonce?: number;
+  forceScrollToBottomNonce?: number;
+  fontSize: number;
+  resumeNonce: number;
+  rowHeight: string;
+  swipeAnimating: boolean;
+}
+
+const SessionTerminalPane = memo(function SessionTerminalPane({
+  session,
+  isActive,
+  shouldRender,
+  transform,
+  transition,
+  allowDomFocus,
+  domInputOffscreen,
+  onTitleChange,
+  onResize,
+  onInput,
+  onHorizontalSwipeStart,
+  onHorizontalSwipeMove,
+  onHorizontalSwipeEnd,
+  onBufferLinesChange,
+  focusNonce = 0,
+  forceScrollToBottomNonce = 0,
+  fontSize,
+  resumeNonce,
+  rowHeight,
+  swipeAnimating,
+}: SessionTerminalPaneProps) {
+  return (
+    <div
+      data-session-id={session.id}
+      data-active-terminal={isActive ? 'true' : 'false'}
+      style={{
+        position: 'absolute',
+        inset: 0,
+        display: shouldRender ? 'block' : 'none',
+        pointerEvents: shouldRender && isActive && !swipeAnimating ? 'auto' : 'none',
+        transform,
+        transition,
+        willChange: shouldRender ? 'transform' : undefined,
+      }}
+    >
+      <TerminalView
+        sessionId={session.id}
+        initialOutputHistory={session.outputHistory}
+        initialBufferLines={session.bufferLines}
+        scrollbackStartIndex={session.scrollbackStartIndex}
+        bufferUpdateKind={session.bufferUpdateKind}
+        bufferRevision={session.bufferRevision}
+        snapshot={session.remoteSnapshot}
+        active={isActive}
+        allowDomFocus={allowDomFocus}
+        domInputOffscreen={domInputOffscreen}
+        onTitleChange={onTitleChange}
+        onResize={onResize}
+        onInput={onInput}
+        onHorizontalSwipeStart={onHorizontalSwipeStart}
+        onHorizontalSwipeMove={onHorizontalSwipeMove}
+        onHorizontalSwipeEnd={onHorizontalSwipeEnd ? (deltaX) => onHorizontalSwipeEnd(deltaX) : undefined}
+        onBufferLinesChange={onBufferLinesChange}
+        focusNonce={focusNonce}
+        forceScrollToBottomNonce={forceScrollToBottomNonce}
+        fontSize={fontSize}
+        resumeNonce={resumeNonce}
+        rowHeight={rowHeight}
+      />
+    </div>
+  );
+}, (prev, next) => (
+  prev.session === next.session
+  && prev.isActive === next.isActive
+  && prev.shouldRender === next.shouldRender
+  && prev.transform === next.transform
+  && prev.transition === next.transition
+  && prev.allowDomFocus === next.allowDomFocus
+  && prev.domInputOffscreen === next.domInputOffscreen
+  && prev.focusNonce === next.focusNonce
+  && prev.forceScrollToBottomNonce === next.forceScrollToBottomNonce
+  && prev.fontSize === next.fontSize
+  && prev.resumeNonce === next.resumeNonce
+  && prev.rowHeight === next.rowHeight
+  && prev.swipeAnimating === next.swipeAnimating
+));
 
 function clampFontSize(value: number) {
   return Math.max(MIN_FONT_SIZE, Math.min(MAX_FONT_SIZE, Math.round(value)));
@@ -52,23 +166,61 @@ export function TerminalCanvas({
   heightPx,
   onFontSizeChange,
   onSwipeSession,
+  forceScrollToBottomNonce = 0,
 }: TerminalCanvasProps) {
+  const containerRef = useRef<HTMLDivElement | null>(null);
   const pinchStartDistance = useRef<number | null>(null);
   const pinchStartFontSize = useRef(fontSize);
-  const swipeStartPoint = useRef<{ x: number; y: number } | null>(null);
   const indicatorTimeout = useRef<number | null>(null);
+  const swipeAnimationTimer = useRef<number | null>(null);
   const [showScaleIndicator, setShowScaleIndicator] = useState(false);
-  const [scrollRequest, setScrollRequest] = useState<{ direction: 'up' | 'down'; nonce: number } | undefined>(undefined);
+  const [canvasWidth, setCanvasWidth] = useState(0);
+  const [swipeState, setSwipeState] = useState<SwipeState | null>(null);
+
+  const clearSwipeAnimationTimer = () => {
+    if (swipeAnimationTimer.current) {
+      window.clearTimeout(swipeAnimationTimer.current);
+      swipeAnimationTimer.current = null;
+    }
+  };
 
   useEffect(() => {
     pinchStartFontSize.current = fontSize;
   }, [fontSize]);
 
   useEffect(() => () => {
+    clearSwipeAnimationTimer();
     if (indicatorTimeout.current) {
       window.clearTimeout(indicatorTimeout.current);
     }
   }, []);
+
+  useEffect(() => {
+    const host = containerRef.current;
+    if (!host) {
+      return;
+    }
+
+    const syncCanvasWidth = () => {
+      setCanvasWidth(Math.max(1, Math.round(host.getBoundingClientRect().width || host.clientWidth || 0)));
+    };
+
+    syncCanvasWidth();
+    const observer = new ResizeObserver(syncCanvasWidth);
+    observer.observe(host);
+    window.addEventListener('resize', syncCanvasWidth);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('resize', syncCanvasWidth);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!activeSession || sessions.length < 2) {
+      clearSwipeAnimationTimer();
+      setSwipeState(null);
+    }
+  }, [activeSession, sessions.length]);
 
   const showIndicator = () => {
     setShowScaleIndicator(true);
@@ -78,8 +230,130 @@ export function TerminalCanvas({
     indicatorTimeout.current = window.setTimeout(() => setShowScaleIndicator(false), 900);
   };
 
+  const activeIndex = useMemo(() => {
+    if (!activeSession) {
+      return -1;
+    }
+    return sessions.findIndex((session) => session.id === activeSession.id);
+  }, [activeSession, sessions]);
+
+  const adjacentSessions = useMemo(() => {
+    if (!activeSession || sessions.length < 2 || activeIndex < 0) {
+      return {
+        prev: null as Session | null,
+        next: null as Session | null,
+      };
+    }
+
+    return {
+      prev: sessions[(activeIndex - 1 + sessions.length) % sessions.length] || null,
+      next: sessions[(activeIndex + 1) % sessions.length] || null,
+    };
+  }, [activeIndex, activeSession, sessions]);
+
+  const resolveSwipeTarget = (direction: SwipeDirection) => {
+    return direction === 'next' ? adjacentSessions.next : adjacentSessions.prev;
+  };
+
+  const resetSwipeState = () => {
+    clearSwipeAnimationTimer();
+    setSwipeState(null);
+  };
+
+  const handleHorizontalSwipeStart = () => {
+    if (!activeSession || sessions.length < 2 || swipeState?.animating) {
+      return;
+    }
+    clearSwipeAnimationTimer();
+  };
+
+  const handleHorizontalSwipeMove = (deltaX: number) => {
+    if (!activeSession || sessions.length < 2 || swipeState?.animating) {
+      return;
+    }
+
+    const direction: SwipeDirection = deltaX < 0 ? 'next' : 'prev';
+    const targetSession = resolveSwipeTarget(direction);
+    if (!targetSession) {
+      return;
+    }
+
+    const clampedOffset = Math.max(-canvasWidth, Math.min(canvasWidth, deltaX));
+    setSwipeState({
+      sourceSessionId: activeSession.id,
+      targetSessionId: targetSession.id,
+      direction,
+      offsetX: clampedOffset,
+      animating: false,
+      shouldSwitch: false,
+    });
+  };
+
+  const handleHorizontalSwipeEnd = (deltaX: number) => {
+    if (!activeSession || sessions.length < 2) {
+      resetSwipeState();
+      return;
+    }
+
+    const currentSwipe = swipeState;
+    if (!currentSwipe) {
+      return;
+    }
+
+    const threshold = Math.max(56, canvasWidth / 2);
+    const shouldSwitch = Math.abs(deltaX) >= threshold;
+    const finalOffset = shouldSwitch
+      ? currentSwipe.direction === 'next'
+        ? -canvasWidth
+        : canvasWidth
+      : 0;
+    const duration = shouldSwitch ? SWIPE_COMPLETE_DURATION_MS : SWIPE_RESTORE_DURATION_MS;
+
+    clearSwipeAnimationTimer();
+    setSwipeState({
+      ...currentSwipe,
+      offsetX: finalOffset,
+      animating: true,
+      shouldSwitch,
+    });
+
+    swipeAnimationTimer.current = window.setTimeout(() => {
+      swipeAnimationTimer.current = null;
+      if (shouldSwitch) {
+        onSwipeSession?.(currentSwipe.direction);
+        window.requestAnimationFrame(() => {
+          setSwipeState(null);
+        });
+        return;
+      }
+      setSwipeState(null);
+    }, duration);
+  };
+
+  const swipeActiveSessionId = swipeState?.sourceSessionId ?? activeSession?.id ?? null;
+  const swipeTargetSessionId = swipeState?.targetSessionId ?? null;
+  const isSwipePreviewVisible = Boolean(swipeState && swipeActiveSessionId && swipeTargetSessionId);
+  const transitionDurationMs = swipeState?.animating
+    ? swipeState.shouldSwitch
+      ? SWIPE_COMPLETE_DURATION_MS
+      : SWIPE_RESTORE_DURATION_MS
+    : 0;
+  const resolvedRowHeight = getRowHeight(fontSize);
+  const renderedSessions = useMemo(() => {
+    if (!activeSession) {
+      return [] as Session[];
+    }
+
+    if (!isSwipePreviewVisible) {
+      return [activeSession];
+    }
+
+    return sessions.filter((session) => session.id === swipeActiveSessionId || session.id === swipeTargetSessionId);
+  }, [activeSession, isSwipePreviewVisible, sessions, swipeActiveSessionId, swipeTargetSessionId]);
+
   return (
     <div
+      ref={containerRef}
       style={{
         flex: heightPx ? '0 0 auto' : 1,
         height: heightPx ? `${heightPx}px` : undefined,
@@ -87,23 +361,16 @@ export function TerminalCanvas({
         borderRadius: '14px',
         backgroundColor: mobileTheme.colors.canvas,
         overflow: 'hidden',
-        boxShadow: mobileTheme.shadow.strong,
         border: `1px solid ${mobileTheme.colors.cardBorder}`,
         position: 'relative',
+        touchAction: 'pan-y pinch-zoom',
+        overscrollBehaviorY: 'contain',
+        willChange: isSwipePreviewVisible ? 'transform' : undefined,
       }}
       onTouchStart={(event) => {
         if (event.touches.length === 2) {
           pinchStartDistance.current = getTouchDistance(event.touches[0], event.touches[1]);
           pinchStartFontSize.current = fontSize;
-          swipeStartPoint.current = null;
-          return;
-        }
-
-        if (event.touches.length === 1) {
-          swipeStartPoint.current = {
-            x: event.touches[0].clientX,
-            y: event.touches[0].clientY,
-          };
         }
       }}
       onTouchMove={(event) => {
@@ -123,14 +390,6 @@ export function TerminalCanvas({
           pinchStartDistance.current = null;
           pinchStartFontSize.current = fontSize;
         }
-        if (event.changedTouches.length === 1 && swipeStartPoint.current && sessions.length > 1) {
-          const dx = event.changedTouches[0].clientX - swipeStartPoint.current.x;
-          const dy = event.changedTouches[0].clientY - swipeStartPoint.current.y;
-          if (Math.abs(dx) > SWIPE_THRESHOLD_PX && Math.abs(dx) > Math.abs(dy) * 1.4) {
-            onSwipeSession?.(dx < 0 ? 'next' : 'prev');
-          }
-        }
-        swipeStartPoint.current = null;
       }}
     >
       {showScaleIndicator && (
@@ -159,41 +418,50 @@ export function TerminalCanvas({
             height: '100%',
           }}
         >
-          {sessions.map((session) => {
+          {renderedSessions.map((session) => {
             const isActive = session.id === activeSession.id;
+            const isSwipeSource = session.id === swipeActiveSessionId;
+            const isSwipeTarget = session.id === swipeTargetSessionId;
+            const shouldRender = isSwipePreviewVisible
+              ? isSwipeSource || isSwipeTarget
+              : isActive;
+            const transform = isSwipePreviewVisible
+              ? isSwipeSource
+                ? `translate3d(${swipeState?.offsetX || 0}px, 0, 0)`
+                : isSwipeTarget
+                  ? `translate3d(${
+                      swipeState?.direction === 'next'
+                        ? canvasWidth + (swipeState?.offsetX || 0)
+                        : -canvasWidth + (swipeState?.offsetX || 0)
+                    }px, 0, 0)`
+                  : 'translate3d(0, 0, 0)'
+              : 'translate3d(0, 0, 0)';
             return (
-              <div
+              <SessionTerminalPane
                 key={session.id}
-                data-session-id={session.id}
-                data-active-terminal={isActive ? 'true' : 'false'}
-                style={{
-                  position: 'absolute',
-                  inset: 0,
-                  visibility: isActive ? 'visible' : 'hidden',
-                  pointerEvents: isActive ? 'auto' : 'none',
-                }}
-              >
-                <TerminalView
-                  sessionId={session.id}
-                  initialOutputHistory={session.outputHistory}
-                  initialBufferLines={session.bufferLines}
-                  bufferUpdateKind={session.bufferUpdateKind}
-                  bufferRevision={session.bufferRevision}
-                  scrollRequest={isActive ? scrollRequest : undefined}
-                  snapshot={session.remoteSnapshot}
-                  active={isActive}
-                  allowDomFocus={allowDomFocus}
-                  domInputOffscreen={domInputOffscreen}
-                  onTitleChange={isActive ? onTitleChange : undefined}
-                  onResize={isActive ? onResize : undefined}
-                  onInput={isActive ? onInput : undefined}
-                  onBufferLinesChange={onBufferLinesChange}
-                  focusNonce={isActive ? focusNonce : 0}
-                  fontSize={fontSize}
-                  resumeNonce={resumeNonce}
-                  rowHeight={getRowHeight(fontSize)}
-                />
-              </div>
+                session={session}
+                isActive={isActive}
+                shouldRender={shouldRender}
+                transform={transform}
+                transition={swipeState?.animating
+                  ? `transform ${transitionDurationMs}ms cubic-bezier(0.22, 0.9, 0.24, 1)`
+                  : 'none'}
+                allowDomFocus={allowDomFocus}
+                domInputOffscreen={domInputOffscreen}
+                onTitleChange={isActive ? onTitleChange : undefined}
+                onResize={isActive ? onResize : undefined}
+                onInput={isActive ? onInput : undefined}
+                onHorizontalSwipeStart={isActive ? handleHorizontalSwipeStart : undefined}
+                onHorizontalSwipeMove={isActive ? handleHorizontalSwipeMove : undefined}
+                onHorizontalSwipeEnd={isActive ? handleHorizontalSwipeEnd : undefined}
+                onBufferLinesChange={onBufferLinesChange}
+                focusNonce={isActive ? focusNonce : 0}
+                forceScrollToBottomNonce={isActive ? forceScrollToBottomNonce : 0}
+                fontSize={fontSize}
+                resumeNonce={resumeNonce}
+                rowHeight={resolvedRowHeight}
+                swipeAnimating={Boolean(swipeState?.animating)}
+              />
             );
           })}
         </div>
@@ -213,49 +481,6 @@ export function TerminalCanvas({
           <div style={{ fontSize: '14px' }}>Go back to Connections and open a host card.</div>
         </div>
       )}
-      {activeSession ? (
-        <div
-          style={{
-            position: 'absolute',
-            right: '12px',
-            bottom: '16px',
-            zIndex: 4,
-            display: 'flex',
-            flexDirection: 'column',
-            gap: '10px',
-          }}
-        >
-          {[
-            { direction: 'up' as const, label: '↑' },
-            { direction: 'down' as const, label: '↓' },
-          ].map((item) => (
-            <button
-              key={item.direction}
-              type="button"
-              onClick={() =>
-                setScrollRequest({
-                  direction: item.direction,
-                  nonce: Date.now(),
-                })
-              }
-              style={{
-                width: '42px',
-                height: '42px',
-                borderRadius: '999px',
-                border: '1px solid rgba(255,255,255,0.14)',
-                background: 'rgba(18, 24, 38, 0.88)',
-                color: '#fff',
-                fontSize: '22px',
-                fontWeight: 700,
-                boxShadow: '0 8px 24px rgba(0,0,0,0.28)',
-                backdropFilter: 'blur(8px)',
-              }}
-            >
-              {item.label}
-            </button>
-          ))}
-        </div>
-      ) : null}
     </div>
   );
 }

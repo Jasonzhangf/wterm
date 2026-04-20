@@ -1,4 +1,4 @@
-import { DEFAULT_TERMINAL_CACHE_LINES } from './mobile-config';
+import { DEFAULT_TERMINAL_CACHE_LINES, WTERM_CONFIG_DISPLAY_PATH } from './mobile-config';
 import { isLikelyTailscaleHost } from './network-target';
 import { DEFAULT_BRIDGE_PORT } from './types';
 
@@ -29,9 +29,8 @@ export const DEFAULT_BRIDGE_SETTINGS: BridgeSettings = {
 };
 
 export function buildDaemonStartCommand(settings: BridgeSettings) {
-  const token = settings.targetAuthToken?.trim();
-  const authPrefix = token ? `WTERM_MOBILE_AUTH_TOKEN='${token}' ` : `WTERM_MOBILE_AUTH_TOKEN='<required-token>' `;
-  return `${authPrefix}pnpm --filter @wterm/mobile daemon start`;
+  const target = settings.targetHost?.trim() ? `${settings.targetHost.trim()}:${settings.targetPort || DEFAULT_BRIDGE_PORT}` : '默认监听配置';
+  return `wterm daemon start  # auth from ${WTERM_CONFIG_DISPLAY_PATH} (${target})`;
 }
 
 export function formatBridgeTarget(settings: BridgeSettings) {

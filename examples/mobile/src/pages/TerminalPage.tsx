@@ -201,7 +201,7 @@ export function TerminalPage({
   const keyboardLayoutActive = terminalKeyboardRequested && imeInset >= IME_LAYOUT_THRESHOLD_PX;
   const resolvedKeyboardInset = keyboardLayoutActive ? imeInset : 0;
   const shellHeight = Math.max(0, baseViewportHeight);
-  const canvasHeight = Math.max(0, shellHeight - headerHeight - quickBarHeight - resolvedKeyboardInset);
+  const canvasHeight = Math.max(0, shellHeight - headerHeight - quickBarHeight);
 
   useEffect(() => {
     const headerNode = headerRef.current;
@@ -256,6 +256,9 @@ export function TerminalPage({
           flexDirection: 'column',
           height: `${Math.max(0, shellHeight - headerHeight)}px`,
           minHeight: 0,
+          transform: resolvedKeyboardInset > 0 ? `translateY(-${resolvedKeyboardInset}px)` : 'translateY(0)',
+          transition: 'transform 180ms ease',
+          willChange: resolvedKeyboardInset > 0 ? 'transform' : undefined,
         }}
       >
         <TerminalCanvas

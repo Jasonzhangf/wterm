@@ -50,6 +50,8 @@
 - [2026-04-20] 多 tab 的 hidden terminal 不能在后台继续按 `bufferUpdateKind` 推导 scroll 锚点；切回 active 时只允许两种恢复：原本贴底就贴底，原本看历史就恢复之前的 `scrollTop`。同时，scrollback/viewport 真源只能取 `remoteSnapshot`，不能再从 `bufferLines` 反推。
 - [2026-04-20] 多 tab 左右跟手切换的真源应放在 `TerminalCanvas`：由 canvas 同时渲染 active + 相邻 tab，按手势 delta 做 translate，手指离开后再根据半屏阈值决定完成切换或回弹；`TerminalView` 只上报横向手势，不直接切 tab。
 - [2026-04-20] mobile 发热要优先区分网络 vs CPU/IO：若流量不大但 `Chrome_IOThread` / `RenderThread` 高，占优先级最高的真源通常是“空 viewport 刷包”或“每帧 localStorage 持久化大 buffer”
+- [2026-04-20] websocket reconnect 的 onopen 也必须显式同步 `stream-mode`；否则 active session 会短暂留在 idle/backfill 频率，肉眼看起来像秒级延迟
+- [2026-04-20] terminal 手势滚动锁应是 latch：一旦进入历史阅读态，直到真实输入发生前都不应自动恢复 bottom-follow；“滚回底部”本身不等于解锁
 
 ## Patterns & Learnings
 

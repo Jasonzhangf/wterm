@@ -737,6 +737,9 @@ export function SessionProvider({ children, wsUrl, terminalCacheLines = DEFAULT_
           privateKey: targetHost.privateKey,
         };
         ws.send(JSON.stringify({ type: 'connect', payload: hostConfig }));
+        const desiredMode: 'active' | 'idle' = stateRef.current.activeSessionId === nextSessionId ? 'active' : 'idle';
+        ws.send(JSON.stringify({ type: 'stream-mode', payload: { mode: desiredMode } }));
+        streamModeRef.current.set(nextSessionId, desiredMode);
 
         const pingInterval = setInterval(() => {
           if (ws.readyState !== WebSocket.OPEN) {
@@ -911,8 +914,7 @@ export function SessionProvider({ children, wsUrl, terminalCacheLines = DEFAULT_
       };
       ws.send(JSON.stringify({ type: 'connect', payload: hostConfig }));
       const desiredMode: 'active' | 'idle' = stateRef.current.activeSessionId === sessionId || activate ? 'active' : 'idle';
-      ws.send(JSON.stringify({ type: 'stream-mode', payload: { mode: desiredMode } }));
-      streamModeRef.current.set(sessionId, desiredMode);
+      sendStreamMode(sessionId, desiredMode);
 
       const pingInterval = setInterval(() => {
         if (ws.readyState !== WebSocket.OPEN) {
@@ -1095,6 +1097,16 @@ export function SessionProvider({ children, wsUrl, terminalCacheLines = DEFAULT_
     }
   }, []);
 
+  const sendStreamMode = useCallback((sessionId: string, desiredMode: 'active' | 'idle') => {
+    const ws = wsRefs.current.get(sessionId);
+    if (!ws || ws.readyState !== WebSocket.OPEN) {
+      return;
+    }
+
+    ws.send(JSON.stringify({ type: 'stream-mode', payload: { mode: desiredMode } }));
+    streamModeRef.current.set(sessionId, desiredMode);
+  }, []);
+
   useEffect(() => {
     for (const session of state.sessions) {
       const ws = wsRefs.current.get(session.id);
@@ -1105,10 +1117,9 @@ export function SessionProvider({ children, wsUrl, terminalCacheLines = DEFAULT_
       if (streamModeRef.current.get(session.id) === desiredMode) {
         continue;
       }
-      ws.send(JSON.stringify({ type: 'stream-mode', payload: { mode: desiredMode } }));
-      streamModeRef.current.set(session.id, desiredMode);
+      sendStreamMode(session.id, desiredMode);
     }
-  }, [state.activeSessionId, state.sessions]);
+  }, [sendStreamMode, state.activeSessionId, state.sessions]);
 
   const sendInput = useCallback((data: string) => {
     const targetSessionId =

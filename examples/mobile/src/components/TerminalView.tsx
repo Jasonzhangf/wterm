@@ -274,7 +274,11 @@ export function TerminalView({
 
   const updateFollowOutputFromHost = useCallback((host: HTMLDivElement) => {
     const distanceFromBottom = host.scrollHeight - host.clientHeight - host.scrollTop;
-    followOutputRef.current = distanceFromBottom <= 12;
+    if (scrollLockRef.current) {
+      followOutputRef.current = false;
+    } else {
+      followOutputRef.current = distanceFromBottom <= 12;
+    }
     if (distanceFromBottom > 12) {
       scrollLockRef.current = true;
     }
@@ -746,6 +750,10 @@ export function TerminalView({
           touchGestureRef.current.active = false;
           return;
         }
+        if (host.scrollHeight > host.clientHeight + 1) {
+          scrollLockRef.current = true;
+          followOutputRef.current = false;
+        }
         touchGestureRef.current = {
           active: true,
           mode: 'pending',
@@ -778,6 +786,8 @@ export function TerminalView({
             gesture.mode = 'vertical';
             gesture.startY = touch.clientY;
             gesture.startScrollTop = host.scrollTop;
+            scrollLockRef.current = true;
+            followOutputRef.current = false;
           } else {
             gesture.mode = 'horizontal';
             gesture.startX = touch.clientX;

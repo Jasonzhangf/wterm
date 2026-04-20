@@ -49,6 +49,9 @@
 - [ ] WebDAV 同步
 - [ ] 后台保活完善
 - [ ] 快捷键盘与快捷栏
+- [ ] 悬浮球预输入编辑器（输入框 / 快捷列表 / 剪贴板 / 发送 / 加入）
+- [ ] Tab 长按重排、双击重命名
+- [ ] 响应式排版分层（手机 / 平板 / 折叠屏 / 分屏 / 多 active tab）
 
 ## 当前状态
 
@@ -68,3 +71,7 @@
 - 2026-04-19 已完成 daemon per-session mirror 重构并做 ws smoke 验证：`wterm-verify-a` / `wterm-verify-b` 两个 tmux session 可分别取回 scrollback，A session 重连后可继续看到后续输出
 - 2026-04-19 新规则开始落地：New connection 先进入统一 session picker，优先显示历史连接 + 当前 tmux sessions，并支持 create/rename/kill；terminal 顶部 + 长按进入 quick-tab picker
 - 当前剩余 blocker：设备安装更新包时被系统拒绝，需要 Jason 在手机上确认安装权限后再做 APK 真机回归
+- 2026-04-20 当前重点：active tab 不能退化成 idle backfill 频率；reconnect 路径的 websocket onopen 也必须同步 `stream-mode=active|idle`，否则 active 也会出现秒级延迟
+- 2026-04-20 当前重点：手势滚动一旦进入历史阅读态，必须保持锁定到输入发生为止；不能在 buffer 更新/重渲染时被拉回底部
+- 2026-04-20 新需求进入队列：悬浮球内加入预输入编辑器（输入框 + 快捷列表 + 剪贴板 + 发送/加号），以及 tab 长按重排 / 双击改名
+- 2026-04-20 新需求进入队列：响应式排版要按手机 / 平板 / 折叠屏 / 分屏做分层评估，必要时支持双栏/三栏多 active tab

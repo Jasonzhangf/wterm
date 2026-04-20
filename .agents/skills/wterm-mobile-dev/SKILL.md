@@ -91,7 +91,9 @@ description: "wterm-mobile Android 终端应用开发工作流 - 基于 Capacito
 - terminal 排版真源在 daemon / tmux；client 只上报 viewport(`cols / rows`) 并渲染镜像，不能在 keyboard 显隐 / pinch / rotate 时自行 replay buffer
 - `wterm daemon start/restart/install-service` 不能只看 launchd loaded；必须至少等到 daemon 端口真正监听，再允许回报 ready，避免手机首连撞启动窗口
 - websocket bridge 必须做双向 heartbeat：client 需要 `pong timeout -> close -> reconnect`，server 需要 protocol ping/pong 回收僵尸 socket；不能让失联 tab 长时间占住 session
+- websocket reconnect 的 `ws.onopen` 必须同步发送 `stream-mode`，否则 active tab 会暂时退化成 idle/backfill 频率，表现为“秒级延迟”
 - scrollback 若通过 DOM prepend/trim 历史行，client 在“未贴底”时必须保 scrollTop 锚点；否则持续输出后回滚会像 buffer 丢失
+- 手势滚动进入历史阅读态后，scroll lock 要做成 latch，直到真实输入发生才允许恢复 bottom-follow；不能靠“回到底部”自动解锁
 - terminal 单指手势要先做 axis lock：竖向滚动在“确认纵向手势的那一刻”重取 `startScrollTop`，横向手势再切 tab；否则会出现“不是从当前底部开始滚”的跳变
 - 多 tab terminal 在 hidden → active 切换时，不能拿 hidden 期间最后一次 `bufferUpdateKind` 去重算滚动锚点；inactive tab 应冻结 scroll/layout 推导，切回后只按“贴底/保留原 scrollTop”恢复
 - mobile 光标不要额外开本地 blink 动画；只消费 bridge/buffer 的 cursor 位置，避免字体/viewport 变化后出现视觉错位

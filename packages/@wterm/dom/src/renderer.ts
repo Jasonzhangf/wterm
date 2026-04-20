@@ -1,4 +1,4 @@
-import type { WasmBridge } from "@wterm/core";
+import type { WasmBridge } from "@jsonstudio/wtermmod-core";
 
 const DEFAULT_COLOR = 256;
 const FLAG_BOLD = 0x01;

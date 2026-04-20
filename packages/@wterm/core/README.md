@@ -1,4 +1,4 @@
-# @wterm/core
+# @jsonstudio/wtermmod-core
 
 Headless terminal emulator core for [wterm](https://github.com/vercel-labs/wterm). Provides the WASM bridge and WebSocket transport — no DOM dependency.
 
@@ -6,15 +6,15 @@ Headless terminal emulator core for [wterm](https://github.com/vercel-labs/wterm
 
 | Package | Description |
 |---|---|
-| [`@wterm/dom`](https://www.npmjs.com/package/@wterm/dom) | DOM renderer, input handler — vanilla JS terminal |
-| [`@wterm/react`](https://www.npmjs.com/package/@wterm/react) | React component + `useTerminal` hook |
+| [`@jsonstudio/wtermmod-dom`](https://www.npmjs.com/package/@jsonstudio/wtermmod-dom) | DOM renderer, input handler — vanilla JS terminal |
+| [`@jsonstudio/wtermmod-react`](https://www.npmjs.com/package/@jsonstudio/wtermmod-react) | React component + `useTerminal` hook |
 | [`@wterm/just-bash`](https://www.npmjs.com/package/@wterm/just-bash) | In-browser Bash shell powered by just-bash |
 | [`@wterm/markdown`](https://www.npmjs.com/package/@wterm/markdown) | Streaming Markdown-to-ANSI renderer for terminals |
 
 ## Install
 
 ```bash
-npm install @wterm/core
+npm install @jsonstudio/wtermmod-core
 ```
 
 ## API
@@ -24,7 +24,7 @@ npm install @wterm/core
 Low-level interface to the Zig/WASM terminal state machine.
 
 ```ts
-import { WasmBridge } from "@wterm/core";
+import { WasmBridge } from "@jsonstudio/wtermmod-core";
 
 const bridge = await WasmBridge.load();
 bridge.init(80, 24);
@@ -60,7 +60,7 @@ const cursor = bridge.getCursor();  // { row, col, visible }
 Connect to a PTY backend over WebSocket.
 
 ```ts
-import { WebSocketTransport } from "@wterm/core";
+import { WebSocketTransport } from "@jsonstudio/wtermmod-core";
 
 const ws = new WebSocketTransport({
   url: "ws://localhost:8080/pty",

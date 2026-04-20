@@ -5,7 +5,7 @@ import {
   forwardRef,
   type HTMLAttributes,
 } from "react";
-import { WTerm } from "@wterm/dom";
+import { WTerm } from "@jsonstudio/wtermmod-dom";
 
 export interface TerminalProps extends Omit<
   HTMLAttributes<HTMLDivElement>,

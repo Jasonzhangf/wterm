@@ -1,13 +1,13 @@
-# @wterm/dom
+# @jsonstudio/wtermmod-dom
 
 DOM renderer, input handler, and orchestrator for [wterm](https://github.com/vercel-labs/wterm) — a terminal emulator for the web. No framework required.
 
-Re-exports everything from `@wterm/core`, so this is the only package you need for vanilla JS usage.
+Re-exports everything from `@jsonstudio/wtermmod-core`, so this is the only package you need for vanilla JS usage.
 
 ## Install
 
 ```bash
-npm install @wterm/dom
+npm install @jsonstudio/wtermmod-dom
 ```
 
 ## Usage
@@ -16,8 +16,8 @@ npm install @wterm/dom
 <div id="terminal"></div>
 
 <script type="module">
-  import { WTerm } from "@wterm/dom";
-  import "@wterm/dom/css";
+  import { WTerm } from "@jsonstudio/wtermmod-dom";
+  import "@jsonstudio/wtermmod-dom/css";
 
   const term = new WTerm(document.getElementById("terminal"));
   await term.init();
@@ -61,10 +61,10 @@ new WTerm(element: HTMLElement, options?: WTermOptions)
 
 ### `WebSocketTransport`
 
-Connect to a PTY backend over WebSocket (re-exported from `@wterm/core`).
+Connect to a PTY backend over WebSocket (re-exported from `@jsonstudio/wtermmod-core`).
 
 ```ts
-import { WTerm, WebSocketTransport } from "@wterm/dom";
+import { WTerm, WebSocketTransport } from "@jsonstudio/wtermmod-dom";
 
 const term = new WTerm(el, { cols: 80, rows: 24 });
 await term.init();
@@ -83,7 +83,7 @@ term.onData = (data) => ws.send(data);
 Import the stylesheet and apply a theme class to the terminal element:
 
 ```js
-import "@wterm/dom/css";
+import "@jsonstudio/wtermmod-dom/css";
 ```
 
 Built-in themes: `theme-solarized-dark`, `theme-monokai`, `theme-light`. Apply via class name:

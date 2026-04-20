@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { InputHandler } from "../input.js";
-import type { WasmBridge } from "@wterm/core";
+import type { WasmBridge } from "@jsonstudio/wtermmod-core";
 
 function createKeyboardEvent(
   key: string,

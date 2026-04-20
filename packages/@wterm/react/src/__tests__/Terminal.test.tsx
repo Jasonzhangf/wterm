@@ -6,7 +6,7 @@ import { useTerminal } from "../useTerminal.js";
 
 let lastWTermInstance: any = null;
 
-vi.mock("@wterm/dom", () => {
+vi.mock("@jsonstudio/wtermmod-dom", () => {
   const mockWTerm = vi.fn().mockImplementation(function (
     this: any,
     el: HTMLElement,
@@ -70,7 +70,7 @@ describe("Terminal component", () => {
   });
 
   it("creates WTerm instance on mount", async () => {
-    const { WTerm } = await import("@wterm/dom");
+    const { WTerm } = await import("@jsonstudio/wtermmod-dom");
     await renderTerminal();
     expect(WTerm).toHaveBeenCalled();
   });
@@ -90,7 +90,7 @@ describe("Terminal component", () => {
   });
 
   it("calls onError on init failure", async () => {
-    const { WTerm } = await import("@wterm/dom");
+    const { WTerm } = await import("@jsonstudio/wtermmod-dom");
     (WTerm as any).mockImplementationOnce(function (
       this: any,
       el: HTMLElement,

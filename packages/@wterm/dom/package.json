@@ -1,5 +1,5 @@
 {
-  "name": "@wterm/dom",
+  "name": "@jsonstudio/wtermmod-dom",
   "version": "0.1.8",
   "description": "DOM renderer, input handler, and orchestrator for wterm",
   "type": "module",
@@ -33,7 +33,7 @@
     "type-check": "tsc --noEmit"
   },
   "dependencies": {
-    "@wterm/core": "workspace:*"
+    "@jsonstudio/wtermmod-core": "workspace:*"
   },
   "devDependencies": {
     "@internal/ts": "workspace:*",
@@ -50,9 +50,12 @@
   ],
   "license": "Apache-2.0",
   "homepage": "https://wterm.dev",
+  "publishConfig": {
+    "access": "public"
+  },
   "repository": {
     "type": "git",
-    "url": "https://github.com/vercel-labs/wterm",
+    "url": "https://github.com/Jasonzhangf/wterm.git",
     "directory": "packages/@wterm/dom"
   }
 }

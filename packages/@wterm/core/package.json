@@ -1,5 +1,5 @@
 {
-  "name": "@wterm/core",
+  "name": "@jsonstudio/wtermmod-core",
   "version": "0.1.8",
   "description": "Headless terminal emulator core for the web — WASM bridge and WebSocket transport",
   "type": "module",
@@ -37,9 +37,12 @@
   ],
   "license": "Apache-2.0",
   "homepage": "https://wterm.dev",
+  "publishConfig": {
+    "access": "public"
+  },
   "repository": {
     "type": "git",
-    "url": "https://github.com/vercel-labs/wterm",
+    "url": "https://github.com/Jasonzhangf/wterm.git",
     "directory": "packages/@wterm/core"
   }
 }

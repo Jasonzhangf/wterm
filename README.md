@@ -8,9 +8,9 @@ wterm ("dub-term") renders to the DOM — native text selection, copy/paste, fin
 
 | Package | Description |
 |---|---|
-| [`@wterm/core`](packages/@wterm/core) | Headless WASM bridge + WebSocket transport |
-| [`@wterm/dom`](packages/@wterm/dom) | DOM renderer, input handler — vanilla JS terminal |
-| [`@wterm/react`](packages/@wterm/react) | React component + `useTerminal` hook (TypeScript) |
+| [`@jsonstudio/wtermmod-core`](packages/@wterm/core) | Headless WASM bridge + WebSocket transport |
+| [`@jsonstudio/wtermmod-dom`](packages/@wterm/dom) | DOM renderer, input handler — vanilla JS terminal |
+| [`@jsonstudio/wtermmod-react`](packages/@wterm/react) | React component + `useTerminal` hook (TypeScript) |
 | [`@wterm/just-bash`](packages/@wterm/just-bash) | In-browser Bash shell powered by just-bash |
 | [`@wterm/markdown`](packages/@wterm/markdown) | Render Markdown in the terminal |
 

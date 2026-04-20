@@ -1,4 +1,4 @@
-import { WasmBridge } from "@wterm/core";
+import { WasmBridge } from "@jsonstudio/wtermmod-core";
 import { Renderer } from "./renderer.js";
 import { InputHandler } from "./input.js";
 

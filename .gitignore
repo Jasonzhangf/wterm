@@ -15,11 +15,3 @@ test-results/
 playwright-report/
 .beads/
 CACHE.md
-examples/mobile/CACHE.md
-examples/mobile/note.md
-examples/mobile/screenshot-*.png
-examples/mobile/android/.gradle/
-examples/mobile/android/**/build/
-examples/mobile/evidence/**
-!examples/mobile/evidence/
-!examples/mobile/evidence/README.md

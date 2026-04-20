@@ -1,18 +1,18 @@
-# @wterm/react
+# @jsonstudio/wtermmod-react
 
 React component for [wterm](https://github.com/vercel-labs/wterm) — a terminal emulator for the web.
 
 ## Install
 
 ```bash
-npm install @wterm/dom @wterm/react
+npm install @jsonstudio/wtermmod-dom @jsonstudio/wtermmod-react
 ```
 
 ## Usage
 
 ```tsx
-import { Terminal } from "@wterm/react";
-import "@wterm/react/css";
+import { Terminal } from "@jsonstudio/wtermmod-react";
+import "@jsonstudio/wtermmod-react/css";
 
 function App() {
   return <Terminal />;
@@ -22,8 +22,8 @@ function App() {
 By default, typed input is echoed back to the terminal. Use `onData` with `useTerminal` when you need control over input:
 
 ```tsx
-import { Terminal, useTerminal } from "@wterm/react";
-import "@wterm/react/css";
+import { Terminal, useTerminal } from "@jsonstudio/wtermmod-react";
+import "@jsonstudio/wtermmod-react/css";
 
 function App() {
   const { ref, write } = useTerminal();
@@ -91,7 +91,7 @@ interface TerminalHandle {
 Import the stylesheet to get the default theme and all built-in themes:
 
 ```tsx
-import "@wterm/react/css";
+import "@jsonstudio/wtermmod-react/css";
 ```
 
 Switch themes via the `theme` prop:

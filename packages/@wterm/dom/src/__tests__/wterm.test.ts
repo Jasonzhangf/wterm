@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
-import type { WasmBridge } from "@wterm/core";
+import type { WasmBridge } from "@jsonstudio/wtermmod-core";
 
 function createMockBridge(): WasmBridge {
   return {
@@ -26,13 +26,13 @@ function createMockBridge(): WasmBridge {
 
 let mockBridge: WasmBridge;
 
-vi.mock("@wterm/core", () => ({
+vi.mock("@jsonstudio/wtermmod-core", () => ({
   WasmBridge: {
     load: vi.fn(),
   },
 }));
 
-import { WasmBridge as MockedWasmBridge } from "@wterm/core";
+import { WasmBridge as MockedWasmBridge } from "@jsonstudio/wtermmod-core";
 import { WTerm } from "../wterm.js";
 
 describe("WTerm", () => {

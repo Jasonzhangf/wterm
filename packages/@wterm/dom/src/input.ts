@@ -1,4 +1,4 @@
-import type { WasmBridge } from "@wterm/core";
+import type { WasmBridge } from "@jsonstudio/wtermmod-core";
 
 const NORMAL_KEYS: Record<string, string> = {
   ArrowUp: "\x1b[A",

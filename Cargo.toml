@@ -1,0 +1,21 @@
+[package]
+name = "wterm"
+version = "0.2.0"
+edition = "2021"
+license = "MIT"
+description = "Pure Rust VT100/VT220/xterm terminal emulator core (native rlib + no_std wasm32 cdylib)"
+
+[lib]
+crate-type = ["rlib", "cdylib"]
+
+[features]
+default = ["std"]
+std = []
+wasm-abi = []
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
